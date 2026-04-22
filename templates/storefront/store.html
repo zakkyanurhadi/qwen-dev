@@ -1,0 +1,276 @@
+{% extends 'storefront/layouts/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}{{ shop.name }} - Toko{% endblock %}
+
+{% block content %}
+<section class="w-full max-w-none px-4 pb-10 pt-4 md:px-8 lg:px-12 xl:px-16">
+  <div class="mx-auto max-w-[1520px]">
+    <div id="storeAjaxPanel" class="grid gap-5 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-6">
+
+      <aside class="hidden space-y-5 lg:sticky lg:top-24 lg:block lg:self-start">
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div class="px-5 pb-5 text-center">
+            <div class="mx-auto mb-4 mt-4 h-16 w-16 overflow-hidden rounded-2xl border-4 border-white bg-blue-500 shadow-sm">
+              {% if shop.seller.avatar %}
+                <img src="{{ shop.seller.avatar.url }}" alt="{{ shop.name }}" class="h-full w-full object-cover">
+              {% else %}
+                <div class="flex h-full w-full items-center justify-center text-3xl font-extrabold text-white">
+                  {{ shop.name|first|upper }}
+                </div>
+              {% endif %}
+            </div>
+
+            <h1 class="text-2xl font-extrabold text-slate-900">{{ shop.name }}</h1>
+            {% if shop.description %}
+              <p class="mt-2 text-sm leading-relaxed text-slate-600">{{ shop.description }}</p>
+            {% endif %}
+            <p class="mt-3 inline-flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-sm text-slate-600">
+              <i class="fas fa-map-marker-alt text-blue-500"></i>
+              <span>{{ shop_location|default:"Sleman" }}</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <h2 class="text-lg font-bold text-slate-900">Kategori</h2>
+          <div class="mt-3 space-y-1">
+            <a href="?{% if query %}q={{ query|urlencode }}{% endif %}" class="flex items-center justify-between rounded-xl px-3 py-2 text-sm font-semibold transition {% if not current_category %}bg-blue-50 text-blue-700{% else %}text-slate-700 hover:bg-slate-50{% endif %}">
+              <span>Semua Produk</span>
+              <span class="h-2 w-2 rounded-full {% if not current_category %}bg-blue-500{% else %}bg-transparent{% endif %}"></span>
+            </a>
+
+            {% for cat in categories %}
+              <a href="?category={{ cat.slug|urlencode }}{% if query %}&q={{ query|urlencode }}{% endif %}" class="flex items-center justify-between rounded-xl px-3 py-2 text-sm transition {% if current_category == cat.slug %}bg-blue-50 font-semibold text-blue-700{% else %}text-slate-700 hover:bg-slate-50{% endif %}">
+                <span>{{ cat.name }}</span>
+                <span class="h-2 w-2 rounded-full {% if current_category == cat.slug %}bg-blue-500{% else %}bg-transparent{% endif %}"></span>
+              </a>
+            {% empty %}
+              <p class="px-3 py-2 text-sm text-slate-500">Belum ada kategori.</p>
+            {% endfor %}
+          </div>
+        </div>
+      </aside>
+
+      <main class="min-w-0 space-y-4">
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:hidden">
+          <div class="px-4 pb-4 text-center">
+            <div class="mx-auto mb-3 mt-4 h-16 w-16 overflow-hidden rounded-2xl border-4 border-white bg-blue-500 shadow-sm">
+              {% if shop.seller.avatar %}
+                <img src="{{ shop.seller.avatar.url }}" alt="{{ shop.name }}" class="h-full w-full object-cover">
+              {% else %}
+                <div class="flex h-full w-full items-center justify-center text-3xl font-extrabold text-white">
+                  {{ shop.name|first|upper }}
+                </div>
+              {% endif %}
+            </div>
+
+            <h1 class="text-2xl font-extrabold text-slate-900">{{ shop.name }}</h1>
+            {% if shop.description %}
+              <p class="mt-2 text-sm leading-relaxed text-slate-600">{{ shop.description }}</p>
+            {% endif %}
+            <p class="mt-3 inline-flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-sm text-slate-600">
+              <i class="fas fa-map-marker-alt text-blue-500"></i>
+              <span>{{ shop_location|default:"Sleman" }}</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="lg:hidden">
+          <div class="flex gap-2 overflow-x-auto pb-1">
+            <a href="?{% if query %}q={{ query|urlencode }}{% endif %}" class="whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition {% if not current_category %}bg-blue-600 text-white{% else %}border border-slate-200 bg-white text-slate-700{% endif %}">
+              Semua
+            </a>
+            {% for cat in categories %}
+              <a href="?category={{ cat.slug|urlencode }}{% if query %}&q={{ query|urlencode }}{% endif %}" class="whitespace-nowrap rounded-full px-4 py-2 text-sm transition {% if current_category == cat.slug %}bg-blue-600 font-semibold text-white{% else %}border border-slate-200 bg-white text-slate-700{% endif %}">
+                {{ cat.name }}
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+
+        <form method="get" action="{{ request.path }}" data-store-search-form class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 shadow-sm">
+          <div class="flex items-center gap-3">
+            <button type="submit" class="flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center text-slate-400 transition hover:text-slate-600" aria-label="Cari produk">
+              <i class="fas fa-search text-sm" aria-hidden="true"></i>
+            </button>
+            <input type="search" name="q" value="{{ query }}" placeholder="Cari produk..." aria-label="Cari produk di toko" class="w-full border-none bg-transparent text-sm text-slate-700 outline-none ring-0 placeholder:text-slate-400 focus:ring-0">
+            {% if current_category %}
+              <input type="hidden" name="category" value="{{ current_category }}">
+            {% endif %}
+            {% if request.GET.sort %}
+              <input type="hidden" name="sort" value="{{ request.GET.sort }}">
+            {% endif %}
+            {% if request.GET.min_price %}
+              <input type="hidden" name="min_price" value="{{ request.GET.min_price }}">
+            {% endif %}
+            {% if request.GET.max_price %}
+              <input type="hidden" name="max_price" value="{{ request.GET.max_price }}">
+            {% endif %}
+          </div>
+        </form>
+
+        <div class="flex items-center justify-between">
+          <h2 class="text-2xl font-extrabold text-slate-900 lg:text-3xl">Semua Produk</h2>
+          <p class="text-sm font-medium text-slate-500">{{ total_products|default:"0" }} produk</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-4">
+          {% for product in products %}
+            {% include 'storefront/layouts/komponen/_home_best_card.html' with product=product %}
+          {% empty %}
+            <div class="col-span-2 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center md:col-span-3 lg:col-span-4">
+              <p class="text-lg font-bold text-slate-800">Produk tidak ditemukan</p>
+              <p class="mt-1 text-sm text-slate-500">Coba ubah kata kunci atau filter kategori.</p>
+            </div>
+          {% endfor %}
+        </div>
+
+        {% if is_paginated %}
+          <nav class="flex flex-wrap items-center justify-center gap-2 pt-2" aria-label="Pagination">
+            {% if page_obj.has_previous %}
+              <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if current_category %}&category={{ current_category|urlencode }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort|urlencode }}{% endif %}{% if request.GET.min_price %}&min_price={{ request.GET.min_price|urlencode }}{% endif %}{% if request.GET.max_price %}&max_price={{ request.GET.max_price|urlencode }}{% endif %}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:border-blue-300 hover:text-blue-700">Prev</a>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+              {% if page_obj.number == num %}
+                <span class="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white">{{ num }}</span>
+              {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <a href="?page={{ num }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if current_category %}&category={{ current_category|urlencode }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort|urlencode }}{% endif %}{% if request.GET.min_price %}&min_price={{ request.GET.min_price|urlencode }}{% endif %}{% if request.GET.max_price %}&max_price={{ request.GET.max_price|urlencode }}{% endif %}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:border-blue-300 hover:text-blue-700">{{ num }}</a>
+              {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+              <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if current_category %}&category={{ current_category|urlencode }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort|urlencode }}{% endif %}{% if request.GET.min_price %}&min_price={{ request.GET.min_price|urlencode }}{% endif %}{% if request.GET.max_price %}&max_price={{ request.GET.max_price|urlencode }}{% endif %}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:border-blue-300 hover:text-blue-700">Next</a>
+            {% endif %}
+          </nav>
+        {% endif %}
+      </main>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  window.disableCartAddToast = true;
+
+  document.addEventListener('DOMContentLoaded', function() {
+    var panel = document.getElementById('storeAjaxPanel');
+    if (!panel) {
+      return;
+    }
+
+    var activeRequest = null;
+
+    function getCleanParams(form) {
+      var formData = new FormData(form);
+      var params = new URLSearchParams(formData);
+
+      Array.from(params.entries()).forEach(function(entry) {
+        var key = entry[0];
+        var value = entry[1];
+        if (value === null || value === undefined || String(value).trim() === '') {
+          params.delete(key);
+        }
+      });
+
+      return params;
+    }
+
+    function setPanelLoading(isLoading) {
+      panel.classList.toggle('opacity-60', isLoading);
+      panel.classList.toggle('pointer-events-none', isLoading);
+    }
+
+    async function fetchStorePanel(targetUrl, pushHistory) {
+      if (activeRequest) {
+        activeRequest.abort();
+      }
+
+      activeRequest = new AbortController();
+      setPanelLoading(true);
+
+      try {
+        var response = await fetch(targetUrl, {
+          method: 'GET',
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          signal: activeRequest.signal
+        });
+
+        if (!response.ok) {
+          throw new Error('HTTP ' + response.status);
+        }
+
+        var html = await response.text();
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var nextPanel = doc.getElementById('storeAjaxPanel');
+
+        if (!nextPanel) {
+          throw new Error('Panel store tidak ditemukan.');
+        }
+
+        panel.innerHTML = nextPanel.innerHTML;
+        if (doc.title) {
+          document.title = doc.title;
+        }
+
+        if (pushHistory) {
+          window.history.pushState({ url: targetUrl }, '', targetUrl);
+        }
+      } catch (error) {
+        if (error.name !== 'AbortError') {
+          window.location.href = targetUrl;
+        }
+      } finally {
+        setPanelLoading(false);
+      }
+    }
+
+    panel.addEventListener('submit', function(event) {
+      var form = event.target;
+      if (!form.matches('form[data-store-search-form]')) {
+        return;
+      }
+
+      event.preventDefault();
+
+      var url = new URL(form.getAttribute('action') || window.location.pathname, window.location.origin);
+      var params = getCleanParams(form);
+      url.search = params.toString();
+      fetchStorePanel(url.toString(), true);
+    });
+
+    panel.addEventListener('click', function(event) {
+      var link = event.target.closest('a[href]');
+      if (!link || !panel.contains(link)) {
+        return;
+      }
+
+      var href = link.getAttribute('href') || '';
+      if (!href || href.indexOf('#') === 0) {
+        return;
+      }
+
+      var targetUrl = new URL(link.href, window.location.origin);
+      if (targetUrl.origin !== window.location.origin) {
+        return;
+      }
+
+      if (targetUrl.pathname !== window.location.pathname) {
+        return;
+      }
+
+      event.preventDefault();
+      fetchStorePanel(targetUrl.toString(), true);
+    });
+
+    window.addEventListener('popstate', function() {
+      fetchStorePanel(window.location.href, false);
+    });
+  });
+</script>
+{% endblock %}

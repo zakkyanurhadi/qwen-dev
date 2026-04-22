@@ -1,0 +1,590 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {% csrf_token %}
+  <title>{% block title %}KOPMAS Shop - E-Commerce Indonesia{% endblock %}</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.32/dist/sweetalert2.min.css">
+  <link rel="stylesheet" href="{% static 'storefront/assetsfront/css/main.css' %}?v={% now 'U' %}">
+  <link rel="stylesheet" href="{% static 'storefront/assetsfront/css/account-components.css' %}?v={% now 'U' %}">
+  <link rel="shortcut icon" href="{% static 'storefront/assetsfront/images/logos/logokopmas.png' %}" type="image/x-icon">
+  <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css">
+  <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick-theme.css">
+  <style>
+    :root {
+      --page-side-padding-mobile-min: 20px;
+      --page-side-padding-fluid: 5vw;
+      --page-side-padding-desktop: 50px;
+    }
+    body .px-55 {
+      padding-left: clamp(var(--page-side-padding-mobile-min), var(--page-side-padding-fluid), var(--page-side-padding-desktop)) !important;
+      padding-right: clamp(var(--page-side-padding-mobile-min), var(--page-side-padding-fluid), var(--page-side-padding-desktop)) !important;
+    }
+    @media (min-width: 1280px) {
+      body .px-55 { padding-left: var(--page-side-padding-desktop) !important; padding-right: var(--page-side-padding-desktop) !important; }
+    }
+    
+    /* Extra spacing for mobile bottom navigations globally */
+    @media (max-width: 767px) {
+      main { padding-bottom: 6rem !important; }
+    }
+
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+
+    /* Keep toast under top-right header actions */
+    .swal2-container.swal2-top-end {
+      top: calc(env(safe-area-inset-top, 0px) + 78px) !important;
+      right: 14px !important;
+    }
+    .swal2-container.swal2-top-end .kopmas-toast-under-header {
+      margin: 0 !important;
+    }
+    @media (max-width: 767px) {
+      .swal2-container.swal2-top-end {
+        top: calc(env(safe-area-inset-top, 0px) + 72px) !important;
+        right: 10px !important;
+        left: 10px !important;
+      }
+      .swal2-container.swal2-top-end .kopmas-toast-under-header {
+        width: min(420px, calc(100vw - 20px));
+        margin-left: auto !important;
+      }
+    }
+
+    @keyframes home-cart-bump {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.14); }
+      100% { transform: scale(1); }
+    }
+
+    [data-header-cart-anchor].home-cart-bump {
+      animation: home-cart-bump 260ms ease;
+    }
+     /* Partners Carousel Styling */
+  .partners-carousel {
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .partners-carousel .slick-slide {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 10px;
+  }
+
+  .partners-carousel .slick-slide img {
+    height: 120px;
+    object-fit: contain;
+    max-width: 100%;
+    filter: brightness(0.95);
+    transition: all 0.3s ease;
+  }
+
+  .partners-carousel .slick-slide:hover img {
+    filter: brightness(1);
+    transform: scale(1.05);
+  }
+
+  .partners-carousel .slick-dots {
+    bottom: -40px;
+    margin-top: 20px;
+  }
+
+  .partners-carousel .slick-dots li button:before {
+    font-size: 12px;
+    color: #cbd5e1;
+  }
+
+  .partners-carousel .slick-dots li.slick-active button:before {
+    color: #2563eb;
+  }
+
+  .partners-carousel .slick-prev,
+  .partners-carousel .slick-next {
+    width: 40px;
+    height: 40px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 50%;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+  }
+
+  .partners-carousel .slick-prev:hover,
+  .partners-carousel .slick-next:hover {
+    background: #2563eb;
+    border-color: #2563eb;
+  }
+
+  .partners-carousel .slick-prev:hover:before,
+  .partners-carousel .slick-next:hover:before {
+    color: #ffffff;
+  }
+
+  .partners-carousel .slick-prev:before,
+  .partners-carousel .slick-next:before {
+    font-size: 20px;
+    color: #64748b;
+    font-family: 'FontAwesome';
+  }
+
+  .partners-carousel .slick-prev:before {
+    content: '\f053';
+  }
+
+  .partners-carousel .slick-next:before {
+    content: '\f054';
+  }
+
+  .partners-carousel .slick-prev {
+    left: -50px;
+  }
+
+  .partners-carousel .slick-next {
+    right: -50px;
+  }
+
+  @media (max-width: 768px) {
+    .partners-carousel .slick-prev,
+    .partners-carousel .slick-next {
+      width: 32px;
+      height: 32px;
+    }
+
+    .partners-carousel .slick-prev:before,
+    .partners-carousel .slick-next:before {
+      font-size: 16px;
+    }
+
+    .partners-carousel .slick-prev {
+      left: -40px;
+    }
+
+    .partners-carousel .slick-next {
+      right: -40px;
+    }
+
+    .partners-carousel .slick-slide img {
+      height: 80px;
+    }
+  }
+  </style>
+  {% block extra_css %}{% endblock %}
+  {% block page_css %}{% endblock %}
+</head>
+<body class="min-h-screen bg-page-bg font-[Poppins] text-slate-900 antialiased {% block body_class %}{% endblock %}">
+  <div id="tw" class="fixed right-4 top-4 z-[100] space-y-3"></div>
+
+  <div class="flex min-h-screen flex-col">
+    {% include 'storefront/layouts/header.html' %}
+
+    <main class="relative flex-1">
+      {% if 'account-page' in body_class %}
+      <div id="account-page-loader" class="absolute inset-0 z-50 flex items-center justify-center bg-page-bg">
+        <div class="flex flex-col items-center">
+          <div class="loader"></div>
+          <div class="mt-8 flex flex-col items-center gap-4">
+             <div class="h-8 w-64 animate-pulse rounded-full bg-slate-200"></div>
+             <div class="h-4 w-48 animate-pulse rounded-full bg-slate-200/60"></div>
+          </div>
+        </div>
+      </div>
+      <script>
+        document.addEventListener('DOMContentLoaded', function() {
+          var loader = document.getElementById('account-page-loader');
+          if (loader) {
+            setTimeout(function() {
+              loader.style.transition = 'opacity 0.4s ease, visibility 0.4s ease';
+              loader.style.opacity = '0';
+              loader.style.visibility = 'hidden';
+              setTimeout(function() { loader.remove(); }, 400);
+            }, 1000);
+          }
+        });
+      </script>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+
+    {% include 'storefront/layouts/footer.html' %}
+  </div>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
+  <script src="{% static 'storefront/assetsfront/js/nav.js' %}?v={% now 'U' %}"></script>
+  <script>
+  function _normalizeCartCount(value) {
+    var digits = String(value == null ? '' : value).replace(/[^\d]/g, '');
+    return digits ? parseInt(digits, 10) : 0;
+  }
+
+  function _getCookie(name) {
+    var cookies = document.cookie ? document.cookie.split('; ') : [];
+    for (var i = 0; i < cookies.length; i++) {
+      var parts = cookies[i].split('=');
+      if (decodeURIComponent(parts[0]) === name) {
+        return decodeURIComponent(parts.slice(1).join('='));
+      }
+    }
+    return '';
+  }
+
+  function _getHeaderCartAnchor() {
+    return document.querySelector('[data-header-cart-anchor]');
+  }
+
+  function _getVisibleHeaderCartAnchor() {
+    var anchors = document.querySelectorAll('[data-header-cart-anchor]');
+    for (var i = 0; i < anchors.length; i++) {
+      var anchor = anchors[i];
+      var rect = anchor.getBoundingClientRect();
+      var style = window.getComputedStyle(anchor);
+      if (rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility !== 'hidden') {
+        return anchor;
+      }
+    }
+    return anchors.length ? anchors[0] : null;
+  }
+
+  function _animateToHeaderCart(triggerEl) {
+    var cartAnchor = _getVisibleHeaderCartAnchor();
+    if (!triggerEl || !cartAnchor) {
+      return Promise.resolve();
+    }
+
+    var sourceRect = triggerEl.getBoundingClientRect();
+    var targetRect = cartAnchor.getBoundingClientRect();
+    if (!sourceRect.width || !targetRect.width) {
+      return Promise.resolve();
+    }
+
+    var flyDuration = 980;
+    var sourceIcon = triggerEl.querySelector('img');
+    var flyNode = document.createElement('div');
+    flyNode.style.position = 'fixed';
+    flyNode.style.left = (sourceRect.left + sourceRect.width / 2) + 'px';
+    flyNode.style.top = (sourceRect.top + sourceRect.height / 2) + 'px';
+    flyNode.style.width = '34px';
+    flyNode.style.height = '34px';
+    flyNode.style.marginLeft = '-17px';
+    flyNode.style.marginTop = '-17px';
+    flyNode.style.borderRadius = '999px';
+    flyNode.style.border = '2px solid #2563eb';
+    flyNode.style.background = '#bfdbfe';
+    flyNode.style.boxShadow = '0 4px 12px rgba(37, 99, 235, 0.22)';
+    flyNode.style.zIndex = '1200';
+    flyNode.style.pointerEvents = 'none';
+    flyNode.style.willChange = 'transform, opacity';
+    flyNode.style.transform = 'translate3d(0, 0, 0) scale(1)';
+    flyNode.style.opacity = '1';
+
+    if (sourceIcon) {
+      var iconClone = sourceIcon.cloneNode(true);
+      iconClone.style.width = '20px';
+      iconClone.style.height = '20px';
+      iconClone.style.objectFit = 'contain';
+      iconClone.style.position = 'absolute';
+      iconClone.style.left = '50%';
+      iconClone.style.top = '50%';
+      iconClone.style.transform = 'translate(-50%, -50%)';
+      flyNode.appendChild(iconClone);
+    }
+
+    document.body.appendChild(flyNode);
+
+    var deltaX = (targetRect.left + targetRect.width / 2) - (sourceRect.left + sourceRect.width / 2);
+    var deltaY = (targetRect.top + targetRect.height / 2) - (sourceRect.top + sourceRect.height / 2);
+
+    return new Promise(function(resolve) {
+      var finish = function() {
+        if (flyNode && flyNode.parentNode) {
+          flyNode.remove();
+        }
+        cartAnchor.classList.add('home-cart-bump');
+        setTimeout(function() {
+          cartAnchor.classList.remove('home-cart-bump');
+        }, 260);
+        resolve();
+      };
+
+      if (typeof flyNode.animate === 'function') {
+        var animation = flyNode.animate(
+          [
+            { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
+            { transform: 'translate3d(' + deltaX + 'px, ' + deltaY + 'px, 0) scale(0.42)', opacity: 0.24 }
+          ],
+          {
+            duration: flyDuration,
+            easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)',
+            fill: 'forwards'
+          }
+        );
+
+        animation.finished
+          .catch(function() {})
+          .then(finish);
+        return;
+      }
+
+      flyNode.style.transition = 'transform ' + flyDuration + 'ms cubic-bezier(0.22, 0.61, 0.36, 1), opacity ' + flyDuration + 'ms ease';
+      flyNode.getBoundingClientRect();
+      requestAnimationFrame(function() {
+        flyNode.style.transform = 'translate3d(' + deltaX + 'px, ' + deltaY + 'px, 0) scale(0.42)';
+        flyNode.style.opacity = '0.24';
+      });
+
+      setTimeout(finish, flyDuration + 40);
+    });
+  }
+
+  function _ensureHeaderCartBadge() {
+    var anchor = _getHeaderCartAnchor();
+    if (!anchor) return null;
+
+    var badge = anchor.querySelector('[data-header-cart-badge]');
+    if (badge) return badge;
+
+    badge = document.createElement('span');
+    badge.setAttribute('data-header-cart-badge', '1');
+    badge.className = 'absolute -right-1 -top-1 h-[18px] min-w-[18px] rounded-full bg-red-500 px-1 text-center text-[10px] font-bold leading-[18px] text-white';
+    badge.textContent = '0';
+    anchor.appendChild(badge);
+    return badge;
+  }
+
+  function setHeaderCartCount(nextCount) {
+    var anchor = _getHeaderCartAnchor();
+    if (!anchor) return;
+
+    var count = _normalizeCartCount(nextCount);
+    var existingBadge = anchor.querySelector('[data-header-cart-badge]');
+
+    if (count <= 0) {
+      if (existingBadge) {
+        existingBadge.remove();
+      }
+      return;
+    }
+
+    var badge = existingBadge || _ensureHeaderCartBadge();
+    if (badge) {
+      badge.textContent = String(count);
+    }
+  }
+
+  function updateCartCount(delta) {
+    var anchor = _getHeaderCartAnchor();
+    if (!anchor) return;
+
+    var badge = anchor.querySelector('[data-header-cart-badge]');
+    var currentCount = badge ? _normalizeCartCount(badge.textContent) : 0;
+    var step = (typeof delta === 'number' && !isNaN(delta)) ? delta : 1;
+    setHeaderCartCount(Math.max(0, currentCount + step));
+  }
+
+  window.setHeaderCartCount = setHeaderCartCount;
+  window.updateCartCount = updateCartCount;
+
+  function go(action, target) {
+    if (target === 'login') {
+      window.location.href = "{% url 'landing_app:login' %}";
+    }
+  }
+  function addToCart(productId, triggerEl) {
+    var shouldShowCartToast = !(window.disableCartAddToast === true);
+    var csrfToken = _getCookie('csrftoken');
+    if (!csrfToken) {
+      var csrfNode = document.querySelector('meta[name="csrfmiddlewaretoken"]') || document.querySelector('input[name="csrfmiddlewaretoken"]');
+      csrfToken = csrfNode ? (csrfNode.value || csrfNode.getAttribute('content') || '') : '';
+    }
+
+    if (!csrfToken) {
+      if (shouldShowCartToast && typeof toast === 'function') {
+        toast('Token tidak ditemukan. Silakan refresh halaman.', 'error');
+      } else if (shouldShowCartToast) {
+        alert('Token tidak ditemukan. Silakan refresh halaman.');
+      }
+      return;
+    }
+
+    if (triggerEl) {
+      triggerEl.setAttribute('aria-busy', 'true');
+    }
+
+    var formData = new FormData();
+    formData.append('product_id', productId);
+    formData.append('quantity', 1);
+
+    fetch("/cart/add/", {
+      method: 'POST',
+      body: formData,
+      headers: {
+        'X-CSRFToken': csrfToken,
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    })
+    .then(function(r) {
+      return r.json();
+    })
+    .then(function(data) {
+      if (data && data.requires_login) {
+        window.location.href = data.login_url || "{% url 'landing_app:login' %}";
+        return;
+      }
+
+      if (data.status === 'success') {
+        var syncHeaderCount = function() {
+          if (typeof setHeaderCartCount === 'function' && typeof data.item_count !== 'undefined') {
+            setHeaderCartCount(data.item_count);
+            return;
+          }
+          if (typeof updateCartCount === 'function') {
+            updateCartCount(1);
+          }
+        };
+
+        _animateToHeaderCart(triggerEl).then(syncHeaderCount);
+
+        if (shouldShowCartToast && typeof toast === 'function') {
+          toast(data.message || 'Ditambahkan ke keranjang!', 'success');
+        }
+      } else {
+        if (shouldShowCartToast && typeof toast === 'function') {
+          toast(data.message || 'Gagal menambahkan ke keranjang.', 'error');
+        } else if (shouldShowCartToast) {
+          alert(data.message || 'Gagal menambahkan ke keranjang.');
+        }
+      }
+    })
+    .catch(function(err) {
+      if (shouldShowCartToast && typeof toast === 'function') {
+        toast('Terjadi kesalahan saat menambahkan produk.', 'error');
+      } else if (shouldShowCartToast) {
+        alert('Terjadi kesalahan saat menambahkan produk.');
+      }
+    })
+    .finally(function() {
+      if (triggerEl) {
+        triggerEl.removeAttribute('aria-busy');
+      }
+    });
+  }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.32/dist/sweetalert2.all.min.js"></script>
+  <script>
+  (function() {
+    var ICON_MAP = {
+      success: 'success',
+      error: 'error',
+      warning: 'warning',
+      info: 'info'
+    };
+
+    window.toast = function(message, type) {
+      var icon = ICON_MAP[type] || 'info';
+
+      if (typeof Swal !== 'undefined' && typeof Swal.fire === 'function') {
+        return Swal.fire({
+          toast: true,
+          position: 'top-end',
+          customClass: {
+            popup: 'kopmas-toast-under-header'
+          },
+          icon: icon,
+          title: message || '',
+          showConfirmButton: false,
+          showCloseButton: true,
+          closeButtonAriaLabel: 'Tutup notifikasi',
+          timer: 2600,
+          timerProgressBar: true,
+          didOpen: function(el) {
+            el.addEventListener('mouseenter', Swal.stopTimer);
+            el.addEventListener('mouseleave', Swal.resumeTimer);
+          }
+        });
+      }
+
+      alert(message || 'Notifikasi');
+      return null;
+    };
+  })();
+  </script>
+  {% if messages %}
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      {% for message in messages %}
+        (function() {
+          var messageText = '{{ message|escapejs }}';
+          var normalized = messageText.toLowerCase();
+
+          // Suppress cart-plus success messages on refresh.
+          if (normalized.indexOf('ditambahkan ke keranjang') !== -1) {
+            return;
+          }
+
+          toast(messageText, '{% if "error" in message.tags %}error{% elif "warning" in message.tags %}warning{% elif "success" in message.tags %}success{% else %}info{% endif %}');
+        })();
+      {% endfor %}
+    });
+  </script>
+  {% endif %}
+  <script>
+    // Partners Carousel - Slick
+    (function() {
+      if (typeof jQuery === 'undefined' || !jQuery.fn.slick) {
+        console.warn('Slick Carousel not loaded');
+        return;
+      }
+
+      var $ = jQuery;
+      var carousel = $('.partners-carousel');
+
+      if (!carousel.length || carousel.hasClass('slick-initialized')) {
+        return;
+      }
+
+      carousel.slick({
+        slidesToShow: 3,
+        slidesToScroll: 1,
+        autoplay: true,
+        autoplaySpeed: 3000,
+        dots: false,
+        arrows: false,
+        infinite: true,
+        speed: 600,
+        cssEase: 'ease-in-out',
+        responsive: [
+          {
+            breakpoint: 1024,
+            settings: {
+              slidesToShow: 2,
+              slidesToScroll: 1
+            }
+          },
+          {
+            breakpoint: 768,
+            settings: {
+              slidesToShow: 1,
+              slidesToScroll: 1
+            }
+          }
+        ]
+      });
+    })();
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

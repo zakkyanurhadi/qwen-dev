@@ -1,0 +1,126 @@
+.acc-head {
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.acc-head-title {
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.acc-head-sub {
+  margin-top: 4px;
+  font-size: 14px;
+  color: #64748b;
+}
+
+.account-page footer {
+  display: none;
+}
+
+.account-shell {
+  opacity: 1;
+  transition: opacity .22s ease, transform .22s ease;
+}
+
+.account-shell.is-transitioning {
+  opacity: .72;
+  transform: translateY(4px);
+}
+
+main.flex-1 {
+  transition: opacity .24s ease, transform .24s ease;
+}
+
+main.flex-1.ajax-nav-loading {
+  opacity: .55;
+  transform: translateY(6px);
+}
+
+main.flex-1.ajax-nav-enter {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+@media (max-width: 768px) {
+  .acc-head-title {
+    font-size: 22px;
+  }
+}
+
+/* HTML: <div class="loader"></div> */
+.loader {
+  width: 50px;
+  aspect-ratio: 1;
+  box-shadow: 0 0 0 3px #fff inset;
+  border-radius: 50%;
+  position: relative;
+}
+.loader:before,
+.loader:after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: calc(50% - 12.5px);
+  box-shadow: inherit;
+  width: 25px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform-origin: 50% calc(100% - 5px);
+  animation: l7 1.5s linear infinite;
+}
+.loader:after {
+  top: calc(100% + 2px);
+  transform-origin: 50% -27px;
+  animation-delay: -0.75s;
+}
+@keyframes l7 {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loader-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+  background: rgba(32, 101, 252, 0.05);
+  border-radius: 24px;
+}
+
+.pf-input {
+  width: 100%;
+  border-radius: 12px;
+  border: 1.5px solid #cbd5e1; /* border-slate-300 */
+  background-color: #ffffff;
+  padding: 0.7rem 1rem;
+  font-size: 14px;
+  color: #0f172a;
+  outline: none;
+  font-family: 'Poppins', sans-serif;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+.pf-input:focus {
+  border-color: #2563eb;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1), 0 1px 2px rgba(15, 23, 42, 0.05);
+  transform: translateY(-1px);
+}
+
+.pf-input:disabled {
+  background-color: #f8fafc;
+  border-color: #e2e8f0;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+
+

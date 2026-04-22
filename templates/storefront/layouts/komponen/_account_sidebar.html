@@ -1,0 +1,35 @@
+{% url 'landing_app:profile' as profile_url %}
+{% url 'landing_app:order_history' as order_history_url %}
+{% url 'landing_app:notifications' as notifications_url %}
+{% url 'landing_app:addresses' as addresses_url %}
+{% url 'landing_app:logout' as logout_url %}
+
+<aside class="rounded-[16px] border-[1.5px] border-slate-200 bg-white p-5 shadow-[0_10px_24px_rgba(15,23,42,0.07)] h-fit" data-account-sidebar>
+    {% if user.avatar %}
+    <img src="{{ user.avatar.url }}" alt="{{ user.username }}" class="mx-auto mb-3 block h-[88px] w-[88px] rounded-full border-2 border-slate-200 object-cover">
+    {% else %}
+    <div class="mx-auto mb-3 flex h-[88px] w-[88px] items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-orange-400 text-3xl text-white">👤</div>
+    {% endif %}
+
+    <div class="text-center text-[17px] font-bold text-slate-900">{{ user.get_full_name|default:user.username }}</div>
+    <div class="mt-1 text-center text-[14px] text-slate-500">{{ user.get_role_display }}</div>
+
+    <div class="mt-4 flex flex-col gap-2 border-t border-slate-200 pt-3">
+        <a href="{{ profile_url }}" class="flex items-center gap-2.5 rounded-lg border px-3 py-2.5 text-[14px] font-semibold transition-colors {% if active_menu == 'profile' %}border-blue-600 bg-blue-600 text-white{% else %}border-slate-200 text-slate-700 hover:bg-slate-50{% endif %}">
+            <i class="fa-regular fa-user w-5 text-center text-[18px] {% if active_menu == 'profile' %}text-white{% else %}text-blue-500{% endif %}"></i> Akun Saya
+        </a>
+        <a href="{{ order_history_url }}" class="flex items-center gap-2.5 rounded-lg border px-3 py-2.5 text-[14px] font-semibold transition-colors {% if active_menu == 'orders' %}border-blue-600 bg-blue-600 text-white{% else %}border-slate-200 text-slate-700 hover:bg-slate-50{% endif %}">
+            <i class="fa-regular fa-clipboard w-5 text-center text-[18px] {% if active_menu == 'orders' %}text-white{% else %}text-blue-900{% endif %}"></i> Pesanan Saya
+        </a>
+
+        <a href="{{ notifications_url }}" class="flex items-center gap-2.5 rounded-lg border px-3 py-2.5 text-[14px] font-semibold transition-colors {% if active_menu == 'notifications' %}border-blue-600 bg-blue-600 text-white{% else %}border-slate-200 text-slate-700 hover:bg-slate-50{% endif %}">
+            <i class="fa-regular fa-bell w-5 text-center text-[18px] {% if active_menu == 'notifications' %}text-white{% else %}text-yellow-500{% endif %}"></i> Notifikasi
+        </a>
+        <a href="{{ addresses_url }}" class="flex items-center gap-2.5 rounded-lg border px-3 py-2.5 text-[14px] font-semibold transition-colors {% if active_menu == 'addresses' %}border-blue-600 bg-blue-600 text-white{% else %}border-slate-200 text-slate-700 hover:bg-slate-50{% endif %}">
+            <i class="fa-solid fa-location-dot w-5 text-center text-[18px] {% if active_menu == 'addresses' %}text-white{% else %}text-orange-500{% endif %}"></i> Alamat Saya
+        </a>
+        <a href="{{ logout_url }}" class="flex items-center gap-2.5 rounded-lg border border-red-200/50 bg-red-50 px-3 py-2.5 text-[14px] font-semibold text-red-600 hover:bg-red-100 transition-colors">
+            <i class="fa-solid fa-arrow-right-from-bracket w-5 text-center text-[18px]"></i> Logout
+        </a>
+    </div>
+</aside>

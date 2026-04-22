@@ -1,0 +1,623 @@
+{% extends 'storefront/layouts/base.html' %}
+{% load static humanize %}
+
+{% block title %}Checkout - KOPMAS Shop{% endblock %}
+
+{% block content %}
+{% url 'landing_app:cart' as cart_url %}
+<link rel="stylesheet" href="{% static 'storefront/assetsfront/css/checkout-modal.css' %}?v={% now 'U' %}">
+<div class="w-full max-w-none overflow-x-hidden px-55 pt-6 pb-8 space-y-6">
+  <div class="flex items-start gap-3">
+    <a href="{{ cart_url }}" class="flex size-9 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200 mt-1">
+      <i class="fas fa-arrow-left text-sm"></i>
+    </a>
+    <div>
+      <p class="text-2xl font-black text-slate-900">Konfirmasi Pesanan</p>
+      <p class="text-sm text-slate-500">Lengkapi data pengiriman sebelum lanjut ke pembayaran</p>
+    </div>
+  </div>
+
+  <div class="flex items-center justify-between gap-2 sm:justify-center sm:gap-6">
+    <a href="{{ cart_url }}" class="flex min-w-0 flex-1 items-center justify-center gap-1.5 text-xs font-semibold text-slate-500 sm:flex-none sm:gap-2 sm:text-sm">
+      <span class="flex size-7 items-center justify-center rounded-full bg-slate-200 text-slate-500">1</span>
+      <span class="truncate">Keranjang</span>
+    </a>
+    <div class="hidden h-px flex-1 bg-slate-200 sm:block sm:flex-none sm:w-12"></div>
+    <span class="flex min-w-0 flex-1 items-center justify-center gap-1.5 text-xs font-semibold text-blue-600 sm:flex-none sm:gap-2 sm:text-sm" aria-current="step">
+      <span class="flex size-7 items-center justify-center rounded-full bg-blue-600 text-white">2</span>
+      <span class="truncate">Checkout</span>
+    </span>
+    <div class="hidden h-px flex-1 bg-slate-200 sm:block sm:flex-none sm:w-12"></div>
+    <span id="paymentStepLink" class="flex min-w-0 flex-1 items-center justify-center gap-1.5 text-xs font-semibold text-slate-400 opacity-60 cursor-not-allowed sm:flex-none sm:gap-2 sm:text-sm" aria-disabled="true">
+      <span class="relative flex size-7 items-center justify-center rounded-full bg-slate-200 text-slate-500">
+        <span>3</span>
+      
+      </span>
+      <span class="truncate">Pembayaran</span>
+    </span>
+  </div>
+
+  <div class="grid gap-6 min-w-0 lg:grid-cols-[minmax(0,1fr)_380px]">
+    <form method="post" id="checkoutForm" action="{% url 'landing_app:order_create' %}" class="min-w-0 space-y-4">
+      {% csrf_token %}
+      <input type="hidden" name="shipping_cost" id="hiddenShippingCost" value="0">
+      <input type="hidden" name="courier_name" id="hiddenCourierName" value="">
+      <input type="hidden" name="courier_service" id="hiddenCourierService" value="">
+      {% for item in items %}
+      <input type="hidden" name="selected_items" value="{{ item.id }}">
+      {% endfor %}
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="flex items-center gap-2 border-b border-slate-100 pb-3 mb-4">
+          <i class="fas fa-store text-blue-600"></i>
+          <p class="text-base font-bold text-slate-900">Alamat Toko (Pengirim)</p>
+        </div>
+        <div class="rounded-xl border border-slate-100 bg-slate-50 p-4">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Toko Asal</p>
+          <p class="mt-1 break-words font-bold text-slate-900">KOPMAS Shop — {{ store_info.city_name }}</p>
+          <p class="mt-1 break-words text-sm text-slate-600">{{ store_info.address }}</p>
+          <p class="mt-1 break-words text-xs text-slate-500">{{ store_info.province }} {{ store_info.postal_code }} · {{ store_info.phone }}</p>
+        </div>
+      </div>
+
+
+
+      {% if addresses %}
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-base font-bold text-slate-900 mb-4">Pilih Alamat</p>
+        <div class="space-y-3">
+          {% for address in addresses %}
+          <label class="address-option flex items-start gap-3 rounded-xl border-2 p-4 cursor-pointer transition hover:border-blue-200 {% if address.is_primary or forloop.first %}border-blue-600 bg-blue-50{% else %}border-slate-100{% endif %}"
+                 data-city="{{ address.city }}" data-district="{{ address.sub_district }}" data-zip="{{ address.postal_code }}">
+            <input type="radio" name="address_id" value="{{ address.id }}" {% if address.is_primary or forloop.first %}checked{% endif %} class="mt-1">
+            <div class="flex-1 min-w-0">
+              <p class="font-semibold text-slate-900">{{ address.label }}{% if address.is_primary %}<span class="ml-2 inline-flex items-center rounded-full bg-blue-100 px-2 py-0.5 text-xs font-bold text-blue-700">UTAMA</span>{% endif %}</p>
+              <p class="mt-1 text-sm text-slate-600">{{ address.street }}</p>
+              <p class="text-xs text-slate-500">{{ address.city }} {{ address.postal_code }} · {{ address.phone }}</p>
+            </div>
+          </label>
+          {% endfor %}
+        </div>
+        <a href="{% url 'landing_app:addresses' %}" class="mt-4 inline-flex items-center gap-2 w-full rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 sm:w-auto">
+          <i class="fas fa-map-marker-alt"></i>
+          Tambah Alamat Baru
+        </a>
+      </div>
+      {% else %}
+      <div class="rounded-2xl border border-orange-200 bg-orange-50 p-5">
+        <p class="font-semibold text-orange-800">Belum ada alamat pembeli.</p>
+        <a href="{% url 'landing_app:addresses' %}" class="mt-2 inline-flex items-center gap-2 rounded-lg bg-orange-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-orange-700">
+          <i class="fas fa-plus"></i>
+          Tambah Alamat
+        </a>
+      </div>
+      {% endif %}
+ 
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-base font-bold text-slate-900 mb-4">Metode Pengiriman</p>
+        <p class="text-xs text-slate-500 mb-4">Pilih alamat lalu klik "Pilih Kurir" untuk cek ongkir. Berat total: <strong>{{ total_weight }}g</strong></p>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <div id="shippingRowDefault" class="flex flex-wrap items-center gap-3">
+            <i class="fas fa-truck text-2xl text-slate-400"></i>
+            <div class="flex-1">
+              <p class="font-semibold text-slate-700">Belum Pilih Kurir</p>
+              <p class="text-xs text-slate-500">Klik pilih kurir untuk menghitung ongkir pengiriman</p>
+            </div>
+            <button type="button" id="btnOpenOngkir" class="w-full rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 sm:w-auto">
+              Pilih Kurir
+            </button>
+          </div>
+          <div id="shippingRowSelected" class="hidden flex-wrap items-center gap-3">
+            <i class="fas fa-truck text-2xl text-emerald-600"></i>
+            <div class="flex-1">
+              <p class="font-semibold text-slate-900" id="selectedCourierLabel">-</p>
+              <p class="text-xs text-slate-500" id="selectedCourierEtd">-</p>
+            </div>
+            <div class="w-full text-right sm:w-auto">
+              <p class="text-lg font-black text-blue-600" id="selectedCourierCost">Rp 0</p>
+              <button type="button" id="btnChangeOngkir" class="mt-1 text-xs font-semibold text-blue-600 hover:text-blue-800">Ubah</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-base font-bold text-slate-900 mb-4">Metode Pembayaran</p>
+        <div class="space-y-3">
+          {% if payment_methods %}
+            {% for method in payment_methods %}
+            <label class="pay-choice flex items-center gap-3 rounded-xl border-2 p-4 cursor-pointer transition hover:border-blue-200 {% if selected_payment_method == method.value %}border-blue-600 bg-blue-50{% else %}border-slate-200{% endif %}" data-pay-choice>
+              <input type="radio" name="payment_method" value="{{ method.value }}" data-payment-label="{{ method.label }}" {% if selected_payment_method == method.value %}checked{% endif %}>
+              <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
+                <i class="{{ method.icon }} text-lg"></i>
+              </div>
+              <div class="flex-1">
+                <p class="font-semibold text-slate-900">{{ method.label }}</p>
+                <p class="text-xs text-slate-500">{{ method.description }}</p>
+              </div>
+              <div class="pay-dot size-3 rounded-full {% if selected_payment_method == method.value %}bg-blue-600{% else %}bg-slate-300{% endif %}"></div>
+            </label>
+            {% endfor %}
+          {% else %}
+          <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+            Metode pembayaran untuk toko ini belum tersedia. Silakan hubungi seller.
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+    </form>
+
+    <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm h-fit lg:sticky lg:top-6">
+      <p class="text-base font-bold text-slate-900">Ringkasan Pesanan</p>
+      <div class="mt-4 space-y-3 text-sm">
+        {% if items %}
+        {% with item=items.0 %}
+        <div class="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
+          <div class="size-14 shrink-0 overflow-hidden rounded-xl bg-slate-100">
+            {% if item.product.image %}
+              <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="size-full object-cover">
+            {% else %}
+              <div class="flex size-full items-center justify-center text-slate-400"><i class="fas fa-image"></i></div>
+            {% endif %}
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-sm font-semibold text-slate-900">{{ item.product.name }}</p>
+            <p class="text-xs text-slate-500">{{ item.quantity }} item</p>
+          </div>
+        </div>
+        {% endwith %}
+        {% endif %}
+
+        <div class="space-y-2 border-t border-slate-100 pt-3">
+          <div class="flex justify-between text-slate-600"><span>Subtotal</span><span>Rp {{ total_price|intcomma }}</span></div>
+          <div class="flex justify-between text-slate-600"><span>Ongkir</span><span id="summaryOngkir">Rp {{ shipping_cost|intcomma }}</span></div>
+          <div class="flex justify-between text-slate-600"><span>PPN</span><span>Rp {{ ppn|intcomma }}</span></div>
+          <div class="flex justify-between text-slate-600"><span>Pembayaran</span><span id="paymentMethodLabel" class="font-semibold">{{ selected_payment_method_label }}</span></div>
+        </div>
+        <div class="flex items-center justify-between border-t border-slate-200 pt-3">
+          <span class="font-bold text-slate-900">Grand Total</span>
+          <span class="text-xl font-black text-blue-600" id="summaryGrandTotal">Rp {{ grand_total|intcomma }}</span>
+        </div>
+      </div>
+      <a class="mt-4 flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100" href="{{ cart_url }}">
+        <i class="fas fa-edit"></i> Edit Keranjang
+      </a>
+      {% if items and addresses and payment_methods %}
+      <button class="mt-3 w-full rounded-xl bg-blue-600 py-3 text-base font-bold text-white transition hover:bg-blue-700" type="submit" form="checkoutForm">
+        Lanjut ke Pembayaran
+      </button>
+      {% elif items and addresses %}
+      <button class="mt-3 w-full rounded-xl bg-slate-300 py-3 text-base font-bold text-slate-500" type="button" disabled>
+        Metode Pembayaran Belum Tersedia
+      </button>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="ongkir-overlay" id="ongkirOverlay">
+  <div class="ongkir-modal">
+    <div class="ongkir-modal-head">
+      <p class="text-base font-bold text-slate-900">Hitung Ongkos Kirim</p>
+      <button class="ongkir-modal-close" id="ongkirClose">&times;</button>
+    </div>
+    <div class="ongkir-modal-body">
+      <div class="ongkir-field">
+        <label class="mb-2 block text-sm font-semibold text-slate-700">Lokasi Tujuan</label>
+        <div id="destStatusText" class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">Memuat lokasi...</div>
+      </div>
+      <div id="destSearchWrapper" class="mt-2 hidden">
+        <input type="text" id="destSearch" placeholder="Cari lokasi manual..." autocomplete="off" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100">
+        <div class="dest-dropdown" id="destDropdown"></div>
+      </div>
+      <input type="hidden" id="destId" value="">
+
+      <div class="ongkir-field mt-4">
+        <label class="mb-2 block text-sm font-semibold text-slate-700">Pilih Kurir</label>
+        <select id="courierSelect" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100">
+          <option value="">-- Pilih Kurir --</option>
+          <option value="jne" selected>JNE (Otomatis)</option>
+          <option value="tiki">TIKI</option>
+          <option value="pos">POS Indonesia</option>
+          <option value="jnt">J&T Express</option>
+          <option value="sicepat">SiCepat</option>
+          <option value="anteraja">AnterAja</option>
+          <option value="lion">Lion Parcel</option>
+          <option value="ninja">Ninja Express</option>
+        </select>
+      </div>
+
+      <div class="ongkir-field mt-4">
+        <label class="mb-2 block text-sm font-semibold text-slate-700">Berat Paket</label>
+        <input type="text" value="{{ total_weight }}g" readonly class="w-full rounded-xl border border-slate-200 bg-slate-100 px-4 py-3 text-sm text-slate-500">
+      </div>
+
+
+
+      <div class="ongkir-error" id="ongkirError"></div>
+      <div class="ongkir-loading" id="ongkirLoading">Menghitung ongkos kirim...</div>
+
+      <div class="ongkir-results mt-4 hidden" id="ongkirResults">
+        <p class="mb-3 text-sm font-bold text-slate-900">Pilih Layanan Pengiriman</p>
+        <div id="ongkirServiceList"></div>
+          
+        <button class="ongkir-apply-btn mt-3 w-full rounded-xl bg-blue-600 py-3 text-sm font-bold text-white transition hover:bg-blue-700 disabled:opacity-50" id="btnApplyOngkir" disabled>Hitung Ongkir</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Partners Section -->
+{% include 'storefront/layouts/komponen/_mitra_section.html' %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var checkoutForm = document.getElementById('checkoutForm');
+  var overlay = document.getElementById('ongkirOverlay');
+  var btnOpen = document.getElementById('btnOpenOngkir');
+  var btnChange = document.getElementById('btnChangeOngkir');
+  var btnClose = document.getElementById('ongkirClose');
+  var destSearch = document.getElementById('destSearch');
+  var destDropdown = document.getElementById('destDropdown');
+  var destId = document.getElementById('destId');
+  var courierSelect = document.getElementById('courierSelect');
+  var ongkirError = document.getElementById('ongkirError');
+  var ongkirLoading = document.getElementById('ongkirLoading');
+  var ongkirResults = document.getElementById('ongkirResults');
+  var ongkirServiceList = document.getElementById('ongkirServiceList');
+  var btnApply = document.getElementById('btnApplyOngkir');
+  var csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+  var STORE_ORIGIN = '{{ store_info.city_id }}';
+  var STORE_CITY_NAME = '{{ store_info.city_name|escapejs }}';
+  var STORE_PROVINCE = '{{ store_info.province|escapejs }}';
+  var TOTAL_WEIGHT = {{ total_weight }};
+  var PPN_AMOUNT = {{ ppn }};
+  var searchTimer = null;
+  var selectedService = null;
+  var resolvedOriginId = '';
+
+  var payOptions = Array.prototype.slice.call(document.querySelectorAll('[data-pay-choice]'));
+  var methodLabel = document.getElementById('paymentMethodLabel');
+
+  function refreshPayActive() {
+    payOptions.forEach(function(item) {
+      var radio = item.querySelector('input[type="radio"]');
+      item.classList.toggle('border-blue-600', !!radio && radio.checked);
+      item.classList.toggle('bg-blue-50', !!radio && radio.checked);
+      item.classList.toggle('border-slate-200', !radio || !radio.checked);
+      var dot = item.querySelector('.pay-dot');
+      if (dot) { dot.classList.toggle('bg-blue-600', !!radio && radio.checked); dot.classList.toggle('bg-slate-300', !radio || !radio.checked); }
+      if (methodLabel && radio && radio.checked) {
+        methodLabel.textContent = radio.getAttribute('data-payment-label') || (radio.value === 'qris' ? 'QRIS' : 'Transfer Bank');
+      }
+    });
+  }
+  payOptions.forEach(function(item) {
+    item.addEventListener('click', function() {
+      var radio = item.querySelector('input[type="radio"]');
+      if (radio) { radio.checked = true; refreshPayActive(); }
+    });
+  });
+  refreshPayActive();
+
+  document.querySelectorAll('.address-option').forEach(function(opt) {
+    opt.addEventListener('click', function() {
+      document.querySelectorAll('.address-option').forEach(function(o) {
+        o.classList.remove('border-blue-600', 'bg-blue-50');
+        o.classList.add('border-slate-100');
+      });
+      opt.classList.add('border-blue-600', 'bg-blue-50');
+      opt.classList.remove('border-slate-100');
+      resetShipping();
+    });
+  });
+
+  function openModal() {
+    overlay.classList.add('is-open');
+    var selected = document.querySelector('.address-option.is-selected, .address-option input:checked') ? document.querySelector('.address-option input:checked').closest('.address-option') : null;
+    if (selected) {
+      var cityName = selected.getAttribute('data-city') || '';
+      var districtName = selected.getAttribute('data-district') || '';
+      if (cityName && !destId.value) autoLookupDestination(cityName, districtName, '');
+    }
+  }
+  function closeModal() { overlay.classList.remove('is-open'); }
+  function calculateOngkir() {
+    if (!destId.value || !courierSelect.value) return;
+
+    ongkirError.classList.remove('is-visible');
+    ongkirLoading.classList.add('is-visible');
+    ongkirResults.classList.add('hidden');
+    ongkirServiceList.innerHTML = '';
+    btnApply.disabled = true;
+
+    resolveOriginId()
+    .then(function(originId) {
+      var formData = new URLSearchParams();
+      formData.append('origin', originId || STORE_ORIGIN);
+      formData.append('destination', destId.value);
+      formData.append('weight', TOTAL_WEIGHT);
+      formData.append('courier', courierSelect.value);
+      return fetch('/api/shipping/calculate-cost/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRFToken': csrfToken },
+        body: formData.toString()
+      });
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      ongkirLoading.classList.remove('is-visible');
+      if (!data.success) {
+        ongkirError.textContent = data.error || 'Gagal menghitung ongkir.';
+        ongkirError.classList.add('is-visible');
+        return;
+      }
+      var services = [];
+      if (Array.isArray(data.services) && data.services.length) {
+        services = data.services;
+      }
+      var raw = data.data;
+      var carrierRows = [];
+      if (raw && raw.rajaongkir && Array.isArray(raw.rajaongkir.results)) {
+        carrierRows = raw.rajaongkir.results;
+      } else if (raw && Array.isArray(raw.data)) {
+        // Komerce format: { meta, data: [...] }
+        carrierRows = raw.data;
+      } else if (Array.isArray(raw)) {
+        carrierRows = raw;
+      }
+
+      var courierLabel = courierSelect.options[courierSelect.selectedIndex] ? courierSelect.options[courierSelect.selectedIndex].text : (courierSelect.value || '').toUpperCase();
+      carrierRows.forEach(function(courier) {
+        // Common format: [{ code, name, costs: [...] }]
+        if (courier && Array.isArray(courier.costs)) {
+          courier.costs.forEach(function(svc) {
+            var c = svc.cost && svc.cost[0] ? svc.cost[0] : (svc.cost || {});
+            var v = Number(c.value || svc.value || 0);
+            if (v > 0) {
+              services.push({
+                courier_name: courier.name || courier.code || courierLabel,
+                service: svc.service || svc.code || '-',
+                description: svc.description || svc.name || '-',
+                cost: v,
+                etd: c.etd || svc.etd || '-',
+              });
+            }
+          });
+          return;
+        }
+
+        // Fallback flattened format: [{service, cost/value, etd}, ...]
+        var fallbackCost = courier && courier.cost && courier.cost[0] ? courier.cost[0] : (courier ? (courier.cost || {}) : {});
+        var fallbackValue = Number((fallbackCost && fallbackCost.value) || (courier && (courier.value || courier.price)) || 0);
+        if (courier && fallbackValue > 0) {
+          services.push({
+            courier_name: courier.courier_name || courier.name || courier.code || courierLabel,
+            service: courier.service || courier.code || '-',
+            description: courier.description || courier.name || '-',
+            cost: fallbackValue,
+            etd: (fallbackCost && fallbackCost.etd) || courier.etd || '-',
+          });
+        }
+      });
+
+      if (!services.length) {
+        var apiMessage = (raw && raw.meta && raw.meta.message) ? String(raw.meta.message) : '';
+        if (/success/i.test(apiMessage)) apiMessage = '';
+        ongkirError.textContent = apiMessage || 'Layanan tidak tersedia untuk rute/kurir ini.';
+        ongkirError.classList.add('is-visible');
+      } else {
+        services.forEach(function(svc, idx) {
+          var div = document.createElement('div');
+          div.className = 'ongkir-service-item';
+          div.innerHTML = '<input type="radio" name="ongkir_service" value="' + idx + '"><div class="svc-info"><div class="svc-name">' + svc.courier_name.toUpperCase() + ' — ' + svc.service + '</div><div class="svc-desc">' + svc.description + '</div><div class="svc-etd">Estimasi: ' + svc.etd + ' hari</div></div><div class="svc-cost">Rp ' + Number(svc.cost).toLocaleString('id-ID') + '</div>';
+          div.addEventListener('click', function() {
+            div.querySelector('input').checked = true;
+            ongkirServiceList.querySelectorAll('.ongkir-service-item').forEach(function(el) { el.classList.remove('is-selected'); });
+            div.classList.add('is-selected');
+            selectedService = svc;
+            btnApply.disabled = false;
+          });
+          ongkirServiceList.appendChild(div);
+        });
+        ongkirResults.classList.remove('hidden');
+      }
+    })
+    .catch(function() {
+      ongkirLoading.classList.remove('is-visible');
+      ongkirError.textContent = 'Gagal menghitung ongkir. Coba lagi.';
+      ongkirError.classList.add('is-visible');
+    });
+  }
+  function resetShipping() {
+    document.getElementById('shippingRowDefault').style.display = 'flex';
+    document.getElementById('shippingRowSelected').classList.add('hidden');
+    document.getElementById('hiddenShippingCost').value = '0';
+    document.getElementById('hiddenCourierName').value = '';
+    document.getElementById('hiddenCourierService').value = '';
+    document.getElementById('summaryOngkir').textContent = 'Rp 0';
+    destId.value = '';
+    destSearch.value = '';
+    document.getElementById('destStatusText').textContent = 'Memuat lokasi...';
+    document.getElementById('destSearchWrapper').classList.add('hidden');
+    ongkirResults.classList.add('hidden');
+    btnApply.disabled = true;
+    var subtotal = {{ total_price }};
+    document.getElementById('summaryGrandTotal').textContent = 'Rp ' + (subtotal + PPN_AMOUNT).toLocaleString('id-ID');
+    selectedService = null;
+  }
+
+  function extractDestinationItems(data) {
+    var items = [];
+    if (data && data.success && data.data) {
+      if (Array.isArray(data.data)) items = data.data;
+      else if (data.data && Array.isArray(data.data.data)) items = data.data.data;
+      else if (data.data.rajaongkir && Array.isArray(data.data.rajaongkir.results)) items = data.data.rajaongkir.results;
+    }
+    return items;
+  }
+
+  function resolveOriginId() {
+    if (resolvedOriginId) return Promise.resolve(resolvedOriginId);
+
+    var query = (STORE_CITY_NAME + ' ' + STORE_PROVINCE).trim();
+    if (query.length < 2) return Promise.resolve(STORE_ORIGIN);
+
+    return fetch('/api/shipping/search-destination/?search=' + encodeURIComponent(query))
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        var items = extractDestinationItems(data);
+        if (!items.length) return STORE_ORIGIN;
+
+        var cityKey = (STORE_CITY_NAME || '').toLowerCase();
+        var match = items.find(function(it) {
+          var city = (it.city_name || it.city || it.name || '').toLowerCase();
+          return cityKey && city.includes(cityKey);
+        }) || items[0];
+
+        resolvedOriginId = String(match.id || match.subdistrict_id || match.city_id || STORE_ORIGIN || '');
+        return resolvedOriginId || STORE_ORIGIN;
+      })
+      .catch(function() {
+        return STORE_ORIGIN;
+      });
+  }
+
+  var destCache = {};
+  function autoLookupDestination(city, district, zip) {
+    function clean(str) { return (str || '').split(',')[0].replace(/kabupaten|kota|kab\.?|kec\.?|kecamatan/gi, '').replace(/\d+/g, '').trim(); }
+    var q_district = clean(district);
+    var q_city = clean(city);
+    var q = q_district || q_city;
+    var cacheKey = q.toLowerCase();
+    var statusEl = document.getElementById('destStatusText');
+    if (destCache[cacheKey]) {
+      destId.value = destCache[cacheKey].id;
+      destSearch.value = destCache[cacheKey].label;
+      statusEl.innerHTML = '📍 <strong>' + destCache[cacheKey].label + '</strong>';
+      calculateOngkir();
+      return;
+    }
+    statusEl.textContent = 'Mencari lokasi...';
+    fetch('/api/shipping/search-destination/?search=' + encodeURIComponent(q))
+      .then(function(r) { if (r.status === 429) throw new Error('LIMIT'); return r.json(); })
+      .then(function(data) {
+        var items = [];
+        if (data.success && data.data) {
+          if (Array.isArray(data.data)) items = data.data;
+          else if (data.data.rajaongkir && data.data.rajaongkir.results) items = data.data.rajaongkir.results;
+        }
+        // Handle nested format: data.data.data (from RajaOngkir Komerce API)
+        if (!items.length && data.data && Array.isArray(data.data.data)) items = data.data.data;
+        if (items.length > 0) {
+          var match = null;
+          var q_dist = q_district.toLowerCase();
+          var q_cty = q_city.toLowerCase();
+          if (q_dist) match = items.find(function(it) { return (it.subdistrict_name || it.city_name || '').toLowerCase().includes(q_dist); });
+          if (!match && q_cty) match = items.find(function(it) { return (it.city_name || it.city || it.name || '').toLowerCase().includes(q_cty); });
+          var bestItem = match || items[0];
+          var id = bestItem.id || bestItem.city_id || bestItem.subdistrict_id || '';
+          var label = bestItem.subdistrict_name ? (bestItem.subdistrict_name + ', ' + (bestItem.city_name || bestItem.city || '')) : (bestItem.city_name || bestItem.name || '');
+          destId.value = id; destSearch.value = label;
+          statusEl.innerHTML = '📍 <strong>' + label + '</strong>';
+          destCache[cacheKey] = { id: id, label: label };
+          calculateOngkir();
+        } else {
+          statusEl.innerHTML = '<span style="color:red">Lokasi tidak ditemukan.</span>';
+          document.getElementById('destSearchWrapper').classList.remove('hidden');
+        }
+      })
+      .catch(function(err) {
+        statusEl.innerHTML = '<span style="color:red">Gagal memuat data.</span>';
+        document.getElementById('destSearchWrapper').classList.remove('hidden');
+      });
+  }
+
+  courierSelect.addEventListener('change', calculateOngkir);
+  btnOpen.addEventListener('click', openModal);
+  if (btnChange) btnChange.addEventListener('click', openModal);
+  btnClose.addEventListener('click', closeModal);
+  overlay.addEventListener('click', function(e) { if (e.target === overlay) closeModal(); });
+
+  destSearch.addEventListener('input', function() {
+    var q = destSearch.value.trim();
+    if (q.length < 2) { destDropdown.classList.remove('is-open'); return; }
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function() {
+      fetch('/api/shipping/search-destination/?search=' + encodeURIComponent(q))
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          destDropdown.innerHTML = '';
+          var items = [];
+          if (data.success && data.data) {
+            if (Array.isArray(data.data)) items = data.data;
+            else if (data.data.rajaongkir && data.data.rajaongkir.results) items = data.data.rajaongkir.results;
+          }
+          // Handle nested format: data.data.data (from RajaOngkir Komerce API)
+          if (!items.length && data.data && Array.isArray(data.data.data)) items = data.data.data;
+          if (!items.length) {
+            destDropdown.innerHTML = '<div class="dest-item"><span>Tidak ditemukan</span></div>';
+          } else {
+            items.forEach(function(loc) {
+              var div = document.createElement('div');
+              div.className = 'dest-item';
+              var id = loc.id || loc.city_id || loc.subdistrict_id || '';
+              var label = loc.subdistrict_name ? (loc.subdistrict_name + ', ' + (loc.city_name || loc.city || '')) : (loc.city_name || loc.name || '');
+              div.innerHTML = '<strong>' + label + '</strong>';
+              div.addEventListener('click', function() {
+                destId.value = id; destSearch.value = label;
+                document.getElementById('destStatusText').innerHTML = '📍 <strong>' + label + '</strong>';
+                destDropdown.classList.remove('is-open');
+                calculateOngkir();
+              });
+              destDropdown.appendChild(div);
+            });
+          }
+          destDropdown.classList.add('is-open');
+        });
+    }, 350);
+  });
+  document.addEventListener('click', function(e) { if (!destSearch.contains(e.target) && !destDropdown.contains(e.target)) destDropdown.classList.remove('is-open'); });
+
+  btnApply.addEventListener('click', function() {
+    if (!selectedService) return;
+    document.getElementById('hiddenShippingCost').value = selectedService.cost;
+    document.getElementById('hiddenCourierName').value = selectedService.courier_name;
+    document.getElementById('hiddenCourierService').value = selectedService.service;
+    document.getElementById('shippingRowDefault').style.display = 'none';
+    document.getElementById('shippingRowSelected').classList.remove('hidden');
+    document.getElementById('selectedCourierLabel').textContent = selectedService.courier_name.toUpperCase() + ' — ' + selectedService.service;
+    document.getElementById('selectedCourierEtd').textContent = 'Estimasi: ' + selectedService.etd + ' hari';
+    document.getElementById('selectedCourierCost').textContent = 'Rp ' + Number(selectedService.cost).toLocaleString('id-ID');
+    document.getElementById('summaryOngkir').textContent = 'Rp ' + Number(selectedService.cost).toLocaleString('id-ID');
+    var subtotal = {{ total_price }};
+    document.getElementById('summaryGrandTotal').textContent = 'Rp ' + (subtotal + Number(selectedService.cost) + PPN_AMOUNT).toLocaleString('id-ID');
+    closeModal();
+  });
+
+  if (checkoutForm) {
+    checkoutForm.addEventListener('submit', function(e) {
+      var selectedPayment = checkoutForm.querySelector('input[name="payment_method"]:checked');
+      if (!selectedPayment) {
+        e.preventDefault();
+        alert('Metode pembayaran belum tersedia untuk toko ini.');
+        return;
+      }
+
+      var appliedCost = Number(document.getElementById('hiddenShippingCost').value || 0);
+      var appliedCourier = (document.getElementById('hiddenCourierName').value || '').trim();
+      var appliedService = (document.getElementById('hiddenCourierService').value || '').trim();
+      if (appliedCost <= 0 || !appliedCourier || !appliedService) {
+        e.preventDefault();
+        overlay.classList.add('is-open');
+        ongkirError.textContent = 'Pilih layanan kurir terlebih dahulu.';
+        ongkirError.classList.add('is-visible');
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

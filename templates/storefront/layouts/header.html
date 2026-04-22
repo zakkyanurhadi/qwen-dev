@@ -1,0 +1,363 @@
+{% load static %}
+<style>
+  #navbar-wrapper {
+    border-bottom-width: 2px;
+    transition: background-color .25s ease, border-color .25s ease, box-shadow .25s ease, backdrop-filter .25s ease;
+  }
+  @media (min-width: 768px) {
+    #navbar-wrapper {
+      border-bottom-width: 3px;
+    }
+  }
+  #navbar-wrapper .navbar-main {
+    transition: padding .25s ease, gap .25s ease;
+  }
+  #navbar-wrapper .logo {
+    transition: height .25s ease;
+  }
+  #navbar-wrapper .search-input {
+    transition: border-color .25s ease, box-shadow .25s ease;
+  }
+  #navbar-wrapper.navbar-scrolled {
+    background: rgba(255, 255, 255, 0.96);
+    border-color: rgba(148, 163, 184, 0.3);
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+    backdrop-filter: blur(12px);
+  }
+  @media (min-width: 1024px) {
+    #navbar-wrapper {
+      border-bottom-width: 1px;
+    }
+  }
+
+  .user-menu {
+    position: relative;
+  }
+
+  .user-menu-trigger {
+    height: 40px;
+    width: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 9999px;
+    background: transparent;
+    box-shadow: none;
+    transition: transform 0.24s ease;
+  }
+
+  .user-menu-trigger:hover {
+    transform: translateY(-1px);
+  }
+
+  .user-menu-trigger:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .user-avatar-shell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    background: linear-gradient(145deg, #e2e8f0, #f8fafc);
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .user-avatar-shell--large {
+    width: 48px;
+    height: 48px;
+    font-size: 15px;
+  }
+
+  .user-dropdown {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    width: min(290px, calc(100vw - 24px));
+    border-radius: 18px;
+    border: 1px solid rgba(226, 232, 240, 0.95);
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 24px 48px rgba(15, 23, 42, 0.18);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+    transform-origin: top right;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.26s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .user-menu.is-open .user-dropdown {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  .user-dropdown-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .user-dropdown-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 9999px;
+    background: linear-gradient(145deg, #dbeafe, #eff6ff);
+    color: #2563eb;
+    font-size: 24px;
+  }
+
+  .user-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 18px;
+    font-size: 17px;
+    font-weight: 500;
+    color: #334155;
+    transition: all 0.18s ease;
+  }
+
+  .user-dropdown-item:hover {
+    background: rgba(241, 245, 249, 0.9);
+    color: #1e293b;
+  }
+
+  .user-dropdown-item i {
+    width: 24px;
+    text-align: center;
+    color: #64748b;
+  }
+
+  .user-dropdown-divider {
+    border-top: 1px solid #e2e8f0;
+  }
+
+  .user-dropdown-item--logout {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    color: #b91c1c;
+  }
+
+  .user-dropdown-item--logout i {
+    color: #dc2626;
+  }
+
+  .user-dropdown-item--logout:hover {
+    background: rgba(254, 242, 242, 0.95);
+    color: #991b1b;
+  }
+
+  @media (max-width: 767px) {
+    .user-menu-trigger {
+      height: 36px;
+      width: 36px;
+    }
+
+    .user-avatar-shell {
+      width: 36px;
+      height: 36px;
+      font-size: 12px;
+    }
+
+    .user-avatar-shell--large {
+      width: 44px;
+      height: 44px;
+      font-size: 14px;
+    }
+  }
+</style>
+
+<header id="navbar-wrapper" class="fixed left-0 right-0 top-0 z-40 w-full border-b-2 border-slate-300/40 bg-white/90 py-2.5 backdrop-blur-sm md:border-b-[3px] lg:border-b-4 lg:py-3.5">
+  <div class="w-full max-w-none px-55">
+    <div class="navbar-main flex w-full items-center justify-between gap-2 lg:gap-3">
+      <a href="{% url 'landing_app:home' %}" class="{% if hide_header_search %}flex{% else %}hidden md:flex{% endif %} shrink-0 items-center">
+        <img src="{% static 'storefront/assetsfront/images/logos/logokopmas.png' %}" alt="KOPMAS Shop" class="logo h-8 w-auto lg:h-10">
+      </a>
+
+      {% if not hide_header_search %}
+      <form action="{% url 'landing_app:search' %}" method="get" class="search-input flex h-9 max-w-2xl flex-1 items-center gap-2 rounded-2xl border-[1.5px] border-blue-600 bg-white px-3 transition hover:shadow-md md:px-4 lg:h-10">
+        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white md:h-7 md:w-7">
+          <img src="{% static 'storefront/assetsfront/images/icons/search-normal-white.svg' %}" class="h-3.5 w-3.5 md:h-4 md:w-4" alt="search">
+        </span>
+        <input
+          type="search"
+          name="keyword"
+          value="{{ request.GET.keyword|default:'' }}"
+          placeholder="Cari..."
+          aria-label="Cari produk"
+          class="w-full min-w-0 border-0 bg-transparent text-xs font-medium text-slate-700 outline-none placeholder:text-slate-400 md:text-sm"
+        >
+        <button type="submit" class="sr-only">Cari</button>
+      </form>
+      {% endif %}
+
+      <div class="flex shrink-0 items-center gap-2 lg:gap-3">
+        <a href="{% url 'landing_app:cart' %}" data-header-cart-anchor class="relative flex size-9 items-center justify-center rounded-full border border-slate-200 bg-slate-50 transition hover:bg-slate-100/70 md:size-10">
+          <i class="fas fa-shopping-cart text-base text-slate-600 md:text-lg"></i>
+          {% if cart_items_count > 0 %}
+          <span data-header-cart-badge class="absolute -right-1 -top-1 h-[18px] min-w-[18px] rounded-full bg-red-500 px-1 text-center text-[10px] font-bold leading-[18px] text-white">{{ cart_items_count }}</span>
+          {% endif %}
+        </a>
+
+        <button type="button" class="relative hidden size-10 items-center justify-center rounded-full border border-slate-200 bg-slate-50 transition hover:bg-slate-100/70 lg:flex">
+          <i class="fas fa-bell text-slate-600"></i>
+        </button>
+
+        <div class="relative flex size-9 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-slate-50 transition hover:bg-slate-100/70 md:hidden">
+          <i class="fas fa-bell text-base text-slate-600"></i>
+        </div>
+
+        {% if user.is_authenticated %}
+          <div class="hidden md:block user-menu" data-user-menu>
+            <button type="button" class="inline-flex items-center justify-center user-menu-trigger" data-user-menu-toggle aria-haspopup="true" aria-expanded="false" aria-label="Buka menu akun">
+              <span class="user-avatar-shell" data-user-avatar data-user-avatar-source="{{ user.get_full_name|default:user.email|default:user.username|escape }}">
+                {{ user.first_name|default:user.email|default:user.username|slice:":2"|upper }}
+              </span>
+            </button>
+
+            <div class="user-dropdown" data-user-menu-dropdown role="menu" aria-label="Menu akun pengguna">
+              <div class="user-dropdown-header">
+                <div class="user-dropdown-avatar user-avatar-shell user-avatar-shell--large" data-user-avatar data-user-avatar-source="{{ user.get_full_name|default:user.email|default:user.username|escape }}">
+                  {{ user.first_name|default:user.email|default:user.username|slice:":2"|upper }}
+                </div>
+                <div>
+                  <p class="text-[20px] font-semibold leading-none text-slate-800" data-user-name>
+                    {{ user.first_name|default:user.username|default:user.email }}
+                  </p>
+                </div>
+              </div>
+
+              <a href="{% url 'landing_app:profile' %}" class="user-dropdown-item" role="menuitem">
+                <i class="fa-regular fa-user"></i>
+                <span>Akun Saya</span>
+              </a>
+              <a href="{% url 'landing_app:order_history' %}" class="user-dropdown-item" role="menuitem">
+                <i class="fa-solid fa-receipt"></i>
+                <span>Pesanan Saya</span>
+              </a>
+              <a href="{% url 'landing_app:notifications' %}" class="user-dropdown-item" role="menuitem">
+                <i class="fa-regular fa-bell"></i>
+                <span>Notifikasi</span>
+              </a>
+              <a href="{% url 'landing_app:addresses' %}" class="user-dropdown-item" role="menuitem">
+                <i class="fa-solid fa-location-dot"></i>
+                <span>Alamat</span>
+              </a>
+
+              <div class="user-dropdown-divider"></div>
+
+              <form action="{% url 'landing_app:logout' %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="user-dropdown-item user-dropdown-item--logout" role="menuitem">
+                  <i class="fa-solid fa-right-from-bracket"></i>
+                  <span>Log Out</span>
+                </button>
+              </form>
+            </div>
+          </div>
+        {% else %}
+          <a href="{% url 'landing_app:login' %}" class="hidden items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 md:flex lg:rounded-xl lg:px-5 lg:py-2.5 lg:text-sm">
+            <i class="fas fa-user text-sm"></i>
+            <span class="hidden lg:inline">Masuk / Daftar</span>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</header>
+
+{% url 'landing_app:home' as home_url %}
+{% url 'landing_app:search' as category_url %}
+{% url 'landing_app:order_history' as history_url %}
+{% url 'landing_app:profile' as profile_url %}
+{% url 'landing_app:login' as login_url %}
+
+<style>
+  [data-mobile-bottom-nav] a {
+    outline: none !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+</style>
+
+<div data-mobile-bottom-nav-wrapper class="fixed inset-x-0 bottom-0 z-[70] px-4 pb-4 md:hidden" style="background: linear-gradient(to top, rgba(248, 250, 252, 0.94), rgba(248, 250, 252, 0) 100%);">
+  <nav data-mobile-bottom-nav class="mx-auto grid max-w-sm grid-cols-4 items-center justify-items-center rounded-3xl border border-slate-100 bg-white/95 p-1.5 shadow-[0_-8px_32px_rgba(15,23,42,0.12)] backdrop-blur-md">
+    
+    <a href="{{ home_url }}" class="group flex h-14 w-full flex-col items-center justify-center gap-1 rounded-2xl transition-all duration-300 {% if request.path == home_url %}text-blue-600 bg-blue-50/50{% else %}text-slate-400 hover:bg-slate-50{% endif %}">
+      <div class="relative flex h-7 w-7 items-center justify-center rounded-xl transition-all group-active:scale-90">
+        <i class="fas fa-house text-[18px]"></i>
+        {% if request.path == home_url %}
+          <span class="absolute -bottom-1 h-1 w-1 rounded-full bg-blue-600"></span>
+        {% endif %}
+      </div>
+      <span class="text-[10px] font-bold tracking-tight uppercase">Beranda</span>
+    </a>
+
+    <a href="{{ category_url }}" class="group flex h-14 w-full flex-col items-center justify-center gap-1 rounded-2xl transition-all duration-300 {% if category_url in request.path %}text-blue-600 bg-blue-50/50{% else %}text-slate-400 hover:bg-slate-50{% endif %}">
+      <div class="relative flex h-7 w-7 items-center justify-center rounded-xl transition-all group-active:scale-90">
+        <i class="fas fa-th-large text-[18px]"></i>
+        {% if category_url in request.path %}
+          <span class="absolute -bottom-1 h-1 w-1 rounded-full bg-blue-600"></span>
+        {% endif %}
+      </div>
+      <span class="text-[10px] font-bold tracking-tight uppercase">Kategori</span>
+    </a>
+
+    <a href="{{ history_url }}" class="group flex h-14 w-full flex-col items-center justify-center gap-1 rounded-2xl transition-all duration-300 {% if history_url in request.path or 'order' in request.path %}text-blue-600 bg-blue-50/50{% else %}text-slate-400 hover:bg-slate-50{% endif %}">
+      <div class="relative flex h-7 w-7 items-center justify-center rounded-xl transition-all group-active:scale-90">
+        <i class="fas fa-receipt text-[18px]"></i>
+        {% if history_url in request.path or 'order' in request.path %}
+          <span class="absolute -bottom-1 h-1 w-1 rounded-full bg-blue-600"></span>
+        {% endif %}
+      </div>
+      <span class="text-[10px] font-bold tracking-tight uppercase">Pesanan</span>
+    </a>
+
+    <a href="{% if user.is_authenticated %}{{ profile_url }}{% else %}{{ login_url }}{% endif %}" class="group flex h-14 w-full flex-col items-center justify-center gap-1 rounded-2xl transition-all duration-300 {% if profile_url in request.path or 'account' in request.path %}text-blue-600 bg-blue-50/50{% else %}text-slate-400 hover:bg-slate-50{% endif %}">
+      <div class="relative flex h-7 w-7 items-center justify-center rounded-xl transition-all group-active:scale-90">
+        <i class="fas fa-user text-[18px]"></i>
+        {% if profile_url in request.path or 'account' in request.path %}
+          <span class="absolute -bottom-1 h-1 w-1 rounded-full bg-blue-600"></span>
+        {% endif %}
+      </div>
+      <span class="text-[10px] font-bold tracking-tight uppercase">Profil</span>
+    </a>
+
+  </nav>
+</div>
+
+<div class="h-20 bg-[#f3f5f9] lg:h-24"></div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var navbar = document.getElementById('navbar-wrapper');
+    if (!navbar) return;
+
+    var applyNavbarScrollState = function () {
+      if (window.scrollY > 4) {
+        navbar.classList.add('navbar-scrolled');
+      } else {
+        navbar.classList.remove('navbar-scrolled');
+      }
+    };
+
+    applyNavbarScrollState();
+    window.addEventListener('scroll', applyNavbarScrollState, { passive: true });
+  });
+</script>

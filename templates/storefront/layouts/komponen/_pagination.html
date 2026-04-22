@@ -1,0 +1,32 @@
+{% if paginator %}
+<nav class="flex items-center justify-center gap-2" aria-label="Pagination">
+  {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}" class="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-sm font-semibold text-slate-600 transition hover:border-blue-300 hover:text-blue-600">
+      <i class="fas fa-chevron-left text-xs"></i>
+    </a>
+  {% else %}
+    <span class="flex h-10 w-10 items-center justify-center rounded-full border border-slate-100 text-sm font-semibold text-slate-300">
+      <i class="fas fa-chevron-left text-xs"></i>
+    </span>
+  {% endif %}
+
+  {% for num in paginator.page_range %}
+    {% if page_obj.number == num %}
+      <span class="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white">{{ num }}</span>
+    {% elif num > page_obj.number|add:2 and num < page_obj.paginator.num_pages|add:-1 %}
+    {% else %}
+      <a href="?page={{ num }}" class="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-sm font-semibold text-slate-600 transition hover:border-blue-300 hover:text-blue-600">{{ num }}</a>
+    {% endif %}
+  {% endfor %}
+
+  {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}" class="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-sm font-semibold text-slate-600 transition hover:border-blue-300 hover:text-blue-600">
+      <i class="fas fa-chevron-right text-xs"></i>
+    </a>
+  {% else %}
+    <span class="flex h-10 w-10 items-center justify-center rounded-full border border-slate-100 text-sm font-semibold text-slate-300">
+      <i class="fas fa-chevron-right text-xs"></i>
+    </span>
+  {% endif %}
+</nav>
+{% endif %}

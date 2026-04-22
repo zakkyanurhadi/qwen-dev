@@ -1,0 +1,1 @@
+./tailwindcss.exe -i ./static/storefront/src/tailwind.css -o ./static/storefront/assetsfront/css/main.css --minify

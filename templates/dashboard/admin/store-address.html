@@ -1,0 +1,404 @@
+{% load static %}
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seller Store Address - Kopmas Shop</title>
+  <link rel="stylesheet" href="{% static 'dashboard/assets/css/main.css' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Lexend Deca', ui-sans-serif, system-ui; margin: 0; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .transition-300 { transition: all 300ms ease; }
+    .bg-custom-background { background-color: #f3f5f9; }
+    .bg-custom-blue { background-color: #1053d5; }
+    .bg-custom-blue-10 { background-color: rgba(16, 83, 213, 0.1); }
+    .bg-custom-black { background-color: #292d32; }
+    .text-custom-blue { color: #1053d5; }
+    .text-custom-grey { color: #6a7686; }
+    .text-custom-black { color: #292d32; }
+    .border-custom-stroke { border-color: #e8e8e8; }
+    .sidebar-item.active { background-color: rgba(16, 83, 213, 0.1); }
+    .sidebar-item.active .sidebar-label { color: #1053d5; }
+    .sidebar-item.active .icon-default { opacity: 0; }
+    .sidebar-item.active .icon-active { opacity: 1; }
+    .sidebar-item.active .active-bar { display: flex; }
+    .branch-line { position: absolute; top: 10px; bottom: 40px; left: calc(100% - 22px); width: 1px; background-color: #e5e7eb; border-radius: 999px; transform: none !important; }
+    .branch-line:last-child { height: auto !important; }
+    .curve-branch { position: absolute; left: -22px; top: 0; width: 22px; height: 28px; border-left: 2px solid #e5e7eb; border-bottom: 2px solid #e5e7eb; border-bottom-left-radius: 14px; background: transparent; z-index: 1; transform: none; }
+    .custom-select {
+      height: 52px;
+      width: 100%;
+      appearance: none;
+      border-radius: 14px;
+      border: 1.5px solid #e8e8e8;
+      padding-left: 1rem;
+      padding-right: 2.5rem;
+      font-weight: 500;
+      font-size: 0.9375rem;
+      background-color: white;
+      cursor: pointer;
+      background-image: url('/static/dashboard/assets/images/icons/arrow-down-black.svg');
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      background-size: 1.25rem;
+      transition: all 300ms ease;
+    }
+    .custom-select:focus { border-color: #1053d5; outline: none; }
+    .custom-input {
+      height: 52px;
+      width: 100%;
+      border-radius: 14px;
+      border: 1.5px solid #e8e8e8;
+      padding: 0 1rem;
+      font-weight: 500;
+      font-size: 0.9375rem;
+      transition: all 300ms ease;
+    }
+    .custom-input:focus { border-color: #1053d5; outline: none; }
+    .custom-textarea {
+      width: 100%;
+      border-radius: 14px;
+      border: 1.5px solid #e8e8e8;
+      padding: 0.9rem 1rem;
+      font-weight: 500;
+      font-size: 0.9375rem;
+      resize: vertical;
+      transition: all 300ms ease;
+    }
+    .custom-textarea:focus { border-color: #1053d5; outline: none; }
+    .field-title {
+      font-weight: 700;
+      font-size: 0.9375rem;
+      color: #292d32;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fixed-location-box {
+      border: 1.5px solid #e8e8e8;
+      border-radius: 14px;
+      background: #f8fbff;
+      padding: 0.875rem 1rem;
+    }
+
+    .action-btn { cursor: pointer; }
+    .action-btn:disabled { cursor: not-allowed; }
+  
+      :root {
+        /* Ubah nilai ini untuk atur padding kanan-kiri secara manual */
+        --page-side-padding-mobile-min: 20px;
+        --page-side-padding-fluid: 5vw;
+        --page-side-padding-desktop: 160px;
+      }
+
+      body .px-55 {
+        padding-left: clamp(
+          var(--page-side-padding-mobile-min),
+          var(--page-side-padding-fluid),
+          var(--page-side-padding-desktop)
+        ) !important;
+        padding-right: clamp(
+          var(--page-side-padding-mobile-min),
+          var(--page-side-padding-fluid),
+          var(--page-side-padding-desktop)
+        ) !important;
+      }
+
+      @media (min-width: 1280px) {
+        body .px-55 {
+          padding-left: var(--page-side-padding-desktop) !important;
+          padding-right: var(--page-side-padding-desktop) !important;
+        }
+      }
+    </style>
+  <script src="https://cdn.jsdelivr.net/npm/lazysizes@5.3.2/lazysizes.min.js" async></script>
+</head>
+<body class="bg-custom-background text-custom-black">
+  <div id="admin-app" data-page-title="Store Address" data-role="seller" data-product-access-ready="{% if seller_product_access_ready %}true{% else %}false{% endif %}">
+    <form id="address-form" method="post" action="{% url 'panel_admin:store_address' %}" class="rounded-[20px] bg-white p-5 md:p-6 flex flex-col gap-6">
+      {% csrf_token %}
+      <h2 class="font-bold text-xl">Alamat Toko</h2>
+
+      {% if show_empty_address_warning %}
+      <div class="rounded-2xl border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm text-yellow-700">
+        Alamat toko masih kosong. Mohon lengkapi data alamat lalu klik <strong>Simpan Alamat</strong>.
+      </div>
+      {% endif %}
+
+      <section class="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-3 md:gap-5">
+        <div class="field-title"><span class="text-red-500">*</span> Lokasi</div>
+        <div class="flex flex-col gap-3">
+          <!-- Kapanewon Dropdown -->
+          <select class="custom-select" id="district" name="district_name">
+            <option value="">Pilih Kapanewon/Kecamatan</option>
+          </select>
+          
+          <!-- Kalurahan Dropdown -->
+          <select class="custom-select" id="village" name="village_name" disabled>
+            <option value="">Pilih Kalurahan/Desa</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-3 md:gap-5">
+        <div class="field-title">Kota</div>
+        <div class="max-w-xs">
+          <input type="text" class="custom-input bg-gray-50" id="city" name="city" placeholder="Sleman" value="Sleman" readonly>
+        </div>
+      </section>
+
+      <section class="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-3 md:gap-5">
+        <div class="field-title"><span class="text-red-500">*</span> Alamat</div>
+        <textarea class="custom-textarea" id="alamat-lengkap" name="address" rows="4" placeholder="Masukkan alamat lengkap">{{ initial_address|default:'' }}</textarea>
+      </section>
+
+
+
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button id="btn-reset-address" type="button" class="action-btn h-11 rounded-full px-6 border border-custom-stroke font-semibold text-custom-grey hover:bg-[#f7f8fb] transition-300">Reset</button>
+        <button id="btn-save-address" type="submit" class="action-btn h-11 rounded-full px-6 bg-custom-blue text-white font-semibold hover:opacity-95 transition-300">Simpan Alamat</button>
+      </div>
+    </form>
+  </div>
+  <script>
+    window.__DJANGO_MESSAGES__ = [
+      {% for message in messages %}
+      { level: "{{ message.tags|default:'info'|escapejs }}", text: "{{ message|escapejs }}" },
+      {% endfor %}
+    ];
+  </script>
+  <script src="{% static 'dashboard/assets/js/admin-layout.js' %}?v=20260401c" defer></script>
+  <script>
+    // Hardcoded Sleman Districts & Villages
+    const SLEMAN_DATA = {
+      "Berbah": ["Berbah", "Gosari", "Jembungan", "Karangmulyo", "Karangtengah", "Kinaryo", "Koripan", "Kraton", "Kureksari", "Ngayuning", "Panglaran", "Sambirejo", "Tegalarang", "Tegallalang", "Wonokromo"],
+      "Cangkringan": ["Aling-aling", "Batur", "Cangkringan", "Glagaharjo", "Kepuharjo", "Kraton", "Langanan", "Onja", "Watuadeg", "Waturejo"],
+      "Depok": ["Arutanakusuma", "Catur Tunggal", "Condong Catur", "Depok", "Gejayan", "Kotalusban", "Kotaraja", "Maguwoharjo", "Papringan", "Rowomartani", "Sariharjo", "Soka", "Tajem"],
+      "Gamping": ["Ambarketawang", "Banyuraden", "Gamping", "Karanganom", "Nogosari", "Palasari", "Patukan", "Suryodiningratan", "Tegalyoso", "Triharjo"],
+      "Godean": ["Adisucipto", "Adisumarmo", "Bogem", "Bugisan", "Duwet", "Gedongkuning", "Godean", "Jamblang", "Jelok", "Kadisobo", "Kaliurang", "Kota", "Ngabean", "Purbayan", "Rejosari", "Sejati", "Sidorejo", "Srihardono"],
+      "Kalasan": ["Apitanah", "Astana", "Balong", "Braja", "Hadiwarno", "Jogosari", "Kalasan", "Kebonagung", "Kebondalem", "Karangkepel", "Karangkesud", "Koripan", "Kraton", "Kuningan", "Kusumodalan", "Mandisari"],
+      "Minggir": ["Ambarketawang", "Argomulyo", "Asem", "Banyurejo", "Banyuraden", "Bogem", "Bugisan", "Candibinangun", "Kaligangsa", "Kaliurang"],
+      "Mlati": ["Argomulyo", "Berantas", "Blabakan", "Blahkidul", "Bokoharjo", "Brantas", "Ceruk", "Dukuh", "Gading", "Gajasan", "Gamping", "Gondangrejo", "Gowongan", "Sinduharjo"],
+      "Moyudan": ["Ambarketawang", "Ampilan", "Argomulyo", "Banyuraden", "Bebekan", "Berantas", "Beringin", "Blabakan", "Blahkidul", "Bokoharjo", "Brayut", "Brantas"],
+      "Ngaglik": ["Balong", "Banyurejo", "Banyuraden", "Banguntapan", "Bebekan", "Beringin", "Bokoharjo", "Brayut", "Grenggeng", "Jejeran", "Sinduharjo"],
+      "Ngemplak": ["Bokoharjo", "Brayut", "Jelu", "Kemiri", "Kraton", "Ngemplak", "Potronayan", "Sobokerto", "Sumberrejo", "Tegallalang"],
+      "Pakem": ["Argomulyo", "Balong", "Banguntapan", "Banyurejo", "Bebekan", "Beringin", "Blabakan", "Bokoharjo", "Brayut", "Brantas"],
+      "Prambanan": ["Banyurejo", "Banyuraden", "Banguntapan", "Bebekan", "Beringin", "Blabakan", "Bokoharjo", "Brayut"],
+      "Seyegan": ["Ambarketawang", "Argomulyo", "Asem", "Banyurejo", "Banyuraden", "Bebekan", "Bendan", "Beringin", "Blabakan", "Bokoharjo"],
+      "Sleman": ["Argomulyo", "Balharjo", "Banyurejo", "Bebekan", "Beringin", "Blabakan", "Bokoharjo", "Brayut", "Gowongan"],
+      "Turi": ["Argomulyo", "Balharjo", "Banyurejo", "Bebekan", "Beringin", "Blabakan", "Bokoharjo", "Brayut", "Gunungsari"],
+      "Tempel": ["Argomulyo", "Balharjo", "Banyurejo", "Bebekan", "Beringin", "Blabakan", "Bokoharjo", "Brayut", "Girirejo"]
+    };
+
+    // Global variables
+    let slemanDistricts = [];
+    const INITIAL_DISTRICT_NAME = "{{ initial_district_name|default:'' }}";
+    const INITIAL_VILLAGE_NAME = "{{ initial_village_name|default:'' }}";
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () {
+        setTimeout(initializePage, 0);
+      }, { once: true });
+    } else {
+      setTimeout(initializePage, 0);
+    }
+
+    async function initializePage() {
+      loadDistricts();
+      bindEvents();
+    }
+
+    function showToast(icon, title) {
+      if (typeof Swal !== 'undefined') {
+        Swal.fire({
+          toast: true,
+          position: 'top-end',
+          icon: icon,
+          title: title,
+          showConfirmButton: false,
+          timer: 2000,
+          timerProgressBar: true
+        });
+      }
+    }
+
+    async function fetchAndFillAddressData(districtName, villageName) {
+      const alamatInput = document.getElementById('alamat-lengkap');
+      if (!alamatInput) return;
+
+      try {
+        const formData = new FormData();
+        formData.append('district_name', districtName);
+        formData.append('village_name', villageName);
+        formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+
+        const response = await fetch('{% url "panel_admin:fetch_address_data" %}', {
+          method: 'POST',
+          body: formData
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success && data.address) {
+            alamatInput.value = data.address;
+            showToast('success', 'Alamat terisi otomatis!');
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching address:', error);
+      }
+    }
+
+    function bindEvents() {
+      const form = document.getElementById('address-form');
+      const districtSelect = document.getElementById('district');
+      const villageSelect = document.getElementById('village');
+      const resetBtn = document.getElementById('btn-reset-address');
+      const saveBtn = document.getElementById('btn-save-address');
+
+      if (districtSelect) {
+        districtSelect.addEventListener('change', function () {
+          const selectedDistrictName = this.value.trim();
+          
+          if (!selectedDistrictName) {
+            villageSelect.innerHTML = '<option value="">Pilih Kalurahan/Desa</option>';
+            villageSelect.disabled = true;
+            return;
+          }
+
+          loadVillages(selectedDistrictName);
+        });
+      }
+
+      if (villageSelect) {
+        villageSelect.addEventListener('change', async function () {
+          const selectedVillage = this.value.trim();
+          if (!selectedVillage) return;
+
+          const selectedDistrict = (districtSelect ? districtSelect.value : '').trim();
+          if (!selectedDistrict) return;
+
+          await fetchAndFillAddressData(selectedDistrict, selectedVillage);
+        });
+      }
+
+      form.addEventListener('submit', function (event) {
+        if (form.dataset.validated === '1') {
+          if (saveBtn) {
+            saveBtn.disabled = true;
+            saveBtn.classList.add('opacity-70', 'pointer-events-none');
+          }
+          return;
+        }
+
+        event.preventDefault();
+
+        if (saveBtn) {
+          saveBtn.disabled = true;
+          saveBtn.classList.add('opacity-70', 'pointer-events-none');
+        }
+
+        const selectedDistrict = (districtSelect ? districtSelect.value : '').trim();
+        const selectedVillage = (villageSelect ? villageSelect.value : '').trim();
+
+        if (!selectedDistrict || !selectedVillage) {
+          showToast('error', 'Pilih kapanewon dan kalurahan!');
+          if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.classList.remove('opacity-70', 'pointer-events-none');
+          }
+          return;
+        }
+
+        form.dataset.validated = '1';
+        form.submit();
+      });
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function (event) {
+          event.preventDefault();
+          resetAddressForm();
+          showToast('info', 'Form direset');
+        });
+      }
+    }
+
+    function loadDistricts() {
+      const districtSelect = document.getElementById('district');
+      if (!districtSelect) return;
+
+      const districts = Object.keys(SLEMAN_DATA).sort();
+      districtSelect.innerHTML = '<option value="">Pilih Kapanewon/Kecamatan</option>';
+      
+      districts.forEach(function (districtName) {
+        const option = document.createElement('option');
+        option.value = districtName;
+        option.textContent = districtName;
+        districtSelect.appendChild(option);
+      });
+
+      if (INITIAL_DISTRICT_NAME) {
+        districtSelect.value = INITIAL_DISTRICT_NAME;
+        loadVillages(INITIAL_DISTRICT_NAME);
+      }
+    }
+
+    function loadVillages(districtName) {
+      const villageSelect = document.getElementById('village');
+      if (!villageSelect || !districtName) return;
+
+      const villages = SLEMAN_DATA[districtName] || [];
+
+      if (villages.length === 0) {
+        villageSelect.innerHTML = '<option value="">Tidak ada kalurahan</option>';
+        villageSelect.disabled = true;
+        return;
+      }
+
+      villageSelect.innerHTML = '<option value="">Pilih Kalurahan/Desa</option>';
+      villages.forEach(function (villageName) {
+        const option = document.createElement('option');
+        option.value = villageName;
+        option.textContent = villageName;
+        villageSelect.appendChild(option);
+      });
+
+      if (INITIAL_VILLAGE_NAME) {
+        villageSelect.value = INITIAL_VILLAGE_NAME;
+      }
+
+      villageSelect.disabled = false;
+    }
+
+    function resetAddressForm() {
+      const form = document.getElementById('address-form');
+      const districtSelect = document.getElementById('district');
+      const villageSelect = document.getElementById('village');
+      const alamatInput = document.getElementById('alamat-lengkap');
+      const saveBtn = document.getElementById('btn-save-address');
+
+      if (districtSelect) districtSelect.value = '';
+      if (villageSelect) {
+        villageSelect.innerHTML = '<option value="">Pilih Kalurahan/Desa</option>';
+        villageSelect.disabled = true;
+      }
+      if (alamatInput) alamatInput.value = '';
+
+      form.dataset.validated = '0';
+
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.classList.remove('opacity-70', 'pointer-events-none');
+      }
+    }
+
+  </script>
+</body>
+</html>
+
+

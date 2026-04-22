@@ -1,0 +1,383 @@
+{% extends 'layouts/base/dashboard_base.html' %}
+{% load static %}
+{% block title %}Edit Konten - Kopmas Shop{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'dashboard/assets/vendor/cropperjs/cropper.min.css' %}?v=1.6.2" />
+<style>
+  .banner-crop-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: none;
+  }
+
+  .banner-crop-modal.is-open {
+    display: block;
+  }
+
+  .banner-crop-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+  }
+
+  .banner-crop-dialog-wrap {
+    position: relative;
+    z-index: 1;
+    min-height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .banner-crop-dialog {
+    width: min(980px, 100%);
+    border-radius: 18px;
+    border: 1px solid #e8e8e8;
+    background: #ffffff;
+    box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
+    padding: 18px;
+  }
+
+  .banner-crop-stage {
+    border-radius: 14px;
+    background: #f3f5f9;
+    border: 1px solid #e8e8e8;
+    padding: 8px;
+    max-height: 70vh;
+    overflow: hidden;
+  }
+
+  .banner-crop-stage img {
+    display: block;
+    width: 100%;
+    max-height: calc(70vh - 16px);
+    object-fit: contain;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-5 rounded-[20px] bg-white p-5">
+  <div>
+    <h2 class="font-bold text-xl">Edit Konten</h2>
+    <p class="text-sm text-custom-grey">Perbarui konten banner tanpa harus mengubah data lain.</p>
+  </div>
+
+  {% if object.image %}
+  <div class="rounded-2xl border border-custom-stroke p-4 flex flex-col gap-3">
+    <p class="text-sm font-semibold text-custom-grey">Gambar saat ini</p>
+    <img src="{{ object.image.url }}" alt="{{ object.title|default:'Banner' }}" class="max-h-64 w-full rounded-2xl object-cover" />
+  </div>
+  {% endif %}
+
+  {% if form.non_field_errors %}
+  <div class="rounded-2xl bg-red-50 border border-red-200 p-4">
+    {% for error in form.non_field_errors %}
+    <p class="text-red-600 text-sm">{{ error }}</p>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" class="flex flex-col gap-4" id="banner-form">
+    {% csrf_token %}
+    <div class="flex flex-col gap-2">
+      <label class="font-semibold text-sm text-custom-grey">Judul</label>
+      <input type="text" name="title" value="{{ form.title.value|default:object.title }}" class="h-12 rounded-2xl border border-custom-stroke px-4 focus:outline-none focus:ring-2 ring-custom-blue" placeholder="Promo akhir pekan" />
+      {% if form.title.errors %}<p class="text-sm text-red-600">{{ form.title.errors.0 }}</p>{% endif %}
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label class="font-semibold text-sm text-custom-grey">Gambar Baru</label>
+      <input
+        type="file"
+        name="image"
+        id="banner-image-input"
+        accept="image/*"
+        class="h-12 rounded-2xl border border-custom-stroke px-4 py-2 focus:outline-none focus:ring-2 ring-custom-blue"
+      />
+      <p class="text-xs text-custom-grey">Jika mengganti gambar, upload lalu crop terlebih dahulu dengan rasio 2.33:1.</p>
+      <p id="banner-crop-error" class="hidden text-sm text-red-600"></p>
+      <div id="banner-crop-preview-wrapper" class="hidden rounded-2xl border border-custom-stroke p-3">
+        <p class="mb-2 text-xs font-semibold text-custom-grey">Preview gambar baru hasil crop</p>
+        <img id="banner-crop-preview" src="" alt="Preview banner hasil crop" class="w-full rounded-xl object-cover" />
+      </div>
+      {% if form.image.errors %}<p class="text-sm text-red-600">{{ form.image.errors.0 }}</p>{% endif %}
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label class="font-semibold text-sm text-custom-grey">Link Tujuan</label>
+      <input type="text" name="link" value="{{ form.link.value|default:object.link }}" class="h-12 rounded-2xl border border-custom-stroke px-4 focus:outline-none focus:ring-2 ring-custom-blue" placeholder="/products/slug/ atau https://domain.com/produk/slug/" />
+      {% if form.link.errors %}<p class="text-sm text-red-600">{{ form.link.errors.0 }}</p>{% endif %}
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="flex flex-col gap-2">
+        <label class="font-semibold text-sm text-custom-grey">Order</label>
+        <input type="number" name="order" value="{{ form.order.value|default:object.order }}" min="0" class="h-12 rounded-2xl border border-custom-stroke px-4 focus:outline-none focus:ring-2 ring-custom-blue" />
+        {% if form.order.errors %}<p class="text-sm text-red-600">{{ form.order.errors.0 }}</p>{% endif %}
+      </div>
+      <div class="flex items-center gap-3 pt-7">
+        <input type="checkbox" name="is_active" id="is_active" class="h-5 w-5 rounded border-custom-stroke text-custom-blue focus:ring-custom-blue" {% if form.is_active.value|default:object.is_active %}checked{% endif %} />
+        <label for="is_active" class="font-semibold text-custom-grey">Aktif</label>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3 pt-2">
+      <a href="{% url 'panel_admin:content_list' %}" class="h-11 inline-flex items-center rounded-full border border-custom-stroke px-6 font-semibold text-custom-grey hover:bg-gray-50 transition-300">Batal</a>
+      <button type="submit" class="h-11 rounded-full bg-custom-blue px-6 font-semibold text-white hover:ring-2 ring-custom-blue transition-300">Update Konten</button>
+    </div>
+  </form>
+</div>
+
+<div id="banner-crop-modal" class="banner-crop-modal" aria-hidden="true">
+  <div class="banner-crop-backdrop" data-banner-crop-cancel></div>
+  <div class="banner-crop-dialog-wrap">
+    <div class="banner-crop-dialog" role="dialog" aria-modal="true" aria-label="Crop banner hero">
+      <div class="mb-3 flex items-center justify-between gap-3">
+        <h3 class="text-lg font-bold">Crop Banner Hero</h3>
+        <button type="button" class="h-10 rounded-full border border-custom-stroke px-4 text-sm font-semibold text-custom-grey hover:bg-gray-50 transition-300" data-banner-crop-cancel>
+          Batal
+        </button>
+      </div>
+      <p class="mb-4 text-sm text-custom-grey">Atur area crop dengan rasio 2.33:1. Banner tidak akan diupload sebelum crop diterapkan.</p>
+      <div class="banner-crop-stage">
+        <img id="banner-crop-image" src="" alt="Area crop banner" />
+      </div>
+      <div class="mt-4 flex justify-end gap-3">
+        <button type="button" class="h-10 rounded-full border border-custom-stroke px-4 text-sm font-semibold text-custom-grey hover:bg-gray-50 transition-300" data-banner-crop-cancel>
+          Tutup
+        </button>
+        <button type="button" id="banner-crop-apply" class="h-10 rounded-full bg-custom-blue px-5 text-sm font-semibold text-white hover:ring-2 ring-custom-blue transition-300">
+          Gunakan Hasil Crop
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'dashboard/assets/vendor/cropperjs/cropper.min.js' %}?v=1.6.2"></script>
+<script>
+  (function () {
+    const form = document.getElementById('banner-form');
+    const imageInput = document.getElementById('banner-image-input');
+    const errorEl = document.getElementById('banner-crop-error');
+    const previewWrap = document.getElementById('banner-crop-preview-wrapper');
+    const previewImg = document.getElementById('banner-crop-preview');
+
+    const modal = document.getElementById('banner-crop-modal');
+    const cropImage = document.getElementById('banner-crop-image');
+    const applyBtn = document.getElementById('banner-crop-apply');
+    const cancelButtons = modal ? modal.querySelectorAll('[data-banner-crop-cancel]') : [];
+
+    if (!form || !imageInput || !modal || !cropImage || !applyBtn) return;
+
+    const TARGET_WIDTH = 2330;
+    const TARGET_HEIGHT = 1000;
+    const TARGET_RATIO = TARGET_WIDTH / TARGET_HEIGHT;
+    let bannerCropper = null;
+    let bannerFileName = 'banner.jpg';
+    let requireCropBeforeSubmit = false;
+    let previewUrl = null;
+
+    function cleanupPreviewUrl() {
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+      }
+    }
+
+    function showCropError(message) {
+      if (!errorEl) return;
+      errorEl.textContent = message;
+      errorEl.classList.remove('hidden');
+    }
+
+    function clearCropError() {
+      if (!errorEl) return;
+      errorEl.textContent = '';
+      errorEl.classList.add('hidden');
+    }
+
+    function setInputFromBlob(blob, originalName) {
+      if (!blob) return;
+      const baseName = (originalName || 'banner').replace(/\.[^.]+$/, '');
+      const croppedFile = new File([blob], baseName + '-cropped.jpg', { type: 'image/jpeg' });
+
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(croppedFile);
+      imageInput.files = dataTransfer.files;
+
+      requireCropBeforeSubmit = false;
+      clearCropError();
+
+      if (previewWrap && previewImg) {
+        cleanupPreviewUrl();
+        previewUrl = URL.createObjectURL(croppedFile);
+        previewImg.src = previewUrl;
+        previewWrap.classList.remove('hidden');
+      }
+    }
+
+    function fallbackCenterCrop(file) {
+      const reader = new FileReader();
+      reader.onload = function (event) {
+        const image = new Image();
+        image.onload = function () {
+          const sourceRatio = image.width / image.height;
+          let sourceWidth = image.width;
+          let sourceHeight = image.height;
+          let sourceX = 0;
+          let sourceY = 0;
+
+          if (sourceRatio > TARGET_RATIO) {
+            sourceWidth = Math.floor(image.height * TARGET_RATIO);
+            sourceX = Math.floor((image.width - sourceWidth) / 2);
+          } else {
+            sourceHeight = Math.floor(image.width / TARGET_RATIO);
+            sourceY = Math.floor((image.height - sourceHeight) / 2);
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = TARGET_WIDTH;
+          canvas.height = TARGET_HEIGHT;
+
+          const context = canvas.getContext('2d');
+          context.drawImage(
+            image,
+            sourceX,
+            sourceY,
+            sourceWidth,
+            sourceHeight,
+            0,
+            0,
+            TARGET_WIDTH,
+            TARGET_HEIGHT
+          );
+
+          canvas.toBlob(function (blob) {
+            setInputFromBlob(blob, file.name);
+          }, 'image/jpeg', 0.92);
+        };
+        image.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function closeCropModal(resetInput) {
+      if (bannerCropper) {
+        bannerCropper.destroy();
+        bannerCropper = null;
+      }
+
+      modal.classList.remove('is-open');
+
+      if (resetInput) {
+        imageInput.value = '';
+        requireCropBeforeSubmit = false;
+      }
+    }
+
+    function openCropModal(file) {
+      if (!file) return;
+
+      requireCropBeforeSubmit = true;
+      clearCropError();
+      bannerFileName = file.name || 'banner.jpg';
+
+      if (typeof window.Cropper === 'undefined') {
+        fallbackCenterCrop(file);
+        requireCropBeforeSubmit = false;
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (event) {
+        cropImage.src = event.target.result;
+        modal.classList.add('is-open');
+
+        if (bannerCropper) {
+          bannerCropper.destroy();
+          bannerCropper = null;
+        }
+
+        bannerCropper = new Cropper(cropImage, {
+          aspectRatio: TARGET_RATIO,
+          viewMode: 1,
+          autoCropArea: 1,
+          dragMode: 'move',
+          background: false,
+          responsive: true,
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    applyBtn.addEventListener('click', function () {
+      if (!bannerCropper) return;
+
+      const canvas = bannerCropper.getCroppedCanvas({
+        width: TARGET_WIDTH,
+        height: TARGET_HEIGHT,
+        imageSmoothingEnabled: true,
+        imageSmoothingQuality: 'high',
+      });
+
+      if (!canvas) {
+        showCropError('Gagal memproses crop banner. Coba ulangi upload gambar.');
+        return;
+      }
+
+      canvas.toBlob(function (blob) {
+        if (!blob) {
+          showCropError('Hasil crop tidak valid. Silakan coba lagi.');
+          return;
+        }
+
+        setInputFromBlob(blob, bannerFileName);
+        closeCropModal(false);
+      }, 'image/jpeg', 0.92);
+    });
+
+    cancelButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        closeCropModal(true);
+      });
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && modal.classList.contains('is-open')) {
+        closeCropModal(true);
+      }
+    });
+
+    imageInput.addEventListener('change', function (event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) {
+        requireCropBeforeSubmit = false;
+        return;
+      }
+
+      openCropModal(file);
+    });
+
+    form.addEventListener('submit', function (event) {
+      if (!imageInput.files || imageInput.files.length === 0) {
+        requireCropBeforeSubmit = false;
+        return;
+      }
+
+      if (requireCropBeforeSubmit) {
+        event.preventDefault();
+        showCropError('Silakan crop gambar banner terlebih dahulu sebelum menyimpan.');
+      }
+    });
+
+    window.addEventListener('beforeunload', cleanupPreviewUrl);
+  })();
+</script>
+{% endblock %}

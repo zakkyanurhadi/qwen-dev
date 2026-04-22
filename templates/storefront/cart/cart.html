@@ -1,0 +1,601 @@
+{% extends 'storefront/layouts/base.html' %}
+{% load static humanize %}
+
+{% block title %}Keranjang Belanja - KOPMAS Shop{% endblock %}
+
+{% block content %}
+{% url 'landing_app:search' as product_list_url %}
+{% url 'landing_app:checkout' as checkout_url %}
+<div class="w-full max-w-none px-55 pt-0 pb-8 space-y-6">
+  <div class="flex items-start gap-3">
+    <a href="{% url 'landing_app:home' %}" class="text-slate-600 transition hover:text-slate-800 mt-1">
+      <i class="fas fa-arrow-left text-base"></i>
+    </a>
+    <div>
+      <p class="text-2xl font-black text-slate-900">Keranjang Belanja</p>
+      <p class="mt-1 text-sm text-slate-600">Cek dan atur produk yang akan dibeli</p>
+    </div>
+  </div>
+
+  <div class="flex items-center justify-between gap-2 sm:justify-center sm:gap-6">
+    <a href="{% url 'landing_app:cart' %}" class="flex min-w-0 flex-1 items-center justify-center gap-1.5 text-xs font-semibold text-blue-600 sm:flex-none sm:gap-2 sm:text-sm">
+      <span class="flex size-7 items-center justify-center rounded-full bg-blue-600 text-white">1</span>
+      <span class="truncate">Keranjang</span>
+    </a>
+    <div class="hidden h-px flex-1 bg-slate-200 sm:block sm:flex-none sm:w-12"></div>
+    <a
+      id="checkoutStepLink"
+      href="#"
+      class="pointer-events-none flex min-w-0 flex-1 items-center justify-center gap-1.5 text-xs font-semibold text-slate-400 opacity-60 sm:flex-none sm:gap-2 sm:text-sm"
+      aria-disabled="true"
+      tabindex="-1">
+      <span id="checkoutStepCircle" class="relative flex size-7 items-center justify-center rounded-full bg-slate-200 text-slate-500">
+        <span>2</span>
+   
+      </span>
+      <span class="truncate">Checkout</span>
+    </a>
+    <div class="hidden h-px flex-1 bg-slate-200 sm:block sm:flex-none sm:w-12"></div>
+    <a href="#" class="pointer-events-none flex min-w-0 flex-1 items-center justify-center gap-1.5 text-xs font-semibold text-slate-400 opacity-60 sm:flex-none sm:gap-2 sm:text-sm" aria-disabled="true" tabindex="-1">
+      <span class="relative flex size-7 items-center justify-center rounded-full bg-slate-200 text-slate-500">
+        <span>3</span>
+      </span>
+      <span class="truncate">Pembayaran</span>
+    </a>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+    <div class="space-y-4">
+      {% if stores|length > 1 %}
+      <div class="rounded-2xl border border-orange-200 bg-orange-50 p-4">
+        <div class="flex items-start gap-3">
+          <i class="fas fa-info-circle mt-0.5 text-orange-500"></i>
+          <div>
+            <p class="text-sm font-semibold text-orange-800">Pilih Satu Toko untuk Checkout</p>
+            <p class="mt-1 text-xs text-orange-600">Anda memiliki produk dari {{ stores|length }} toko berbeda. Silakan pilih satu toko untuk melanjutkan checkout.</p>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      {% for store_name, store_data in stores.items %}
+      <div class="store-section rounded-2xl border border-slate-200 bg-white p-4" data-store-name="{{ store_name }}">
+        <div class="mb-3 flex flex-wrap items-start gap-3 border-b border-slate-100 pb-3">
+          <input type="checkbox" class="store-checkbox size-5 cursor-pointer" data-store-name="{{ store_name }}">
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-semibold text-slate-900 truncate">{{ store_name }}</p>
+            <p class="js-store-item-count text-xs text-slate-500">{{ store_data.items|length }} produk</p>
+          </div>
+          <div class="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end">
+            <button
+              type="button"
+              class="js-remove-store-btn inline-flex items-center gap-1 rounded-full border border-red-100 bg-red-50 px-2.5 py-1 text-[11px] font-semibold text-red-600 transition hover:bg-red-100"
+              data-store-name="{{ store_name }}"
+              aria-label="Hapus semua item {{ store_name }}">
+              <i class="fas fa-trash-can text-[11px]"></i>
+              Hapus semua
+            </button>
+            <div class="text-right shrink-0">
+              <p class="text-xs text-slate-500">Subtotal</p>
+              <p class="js-store-subtotal text-sm font-bold text-blue-600">Rp {{ store_data.subtotal|intcomma }}</p>
+            </div>
+          </div>
+        </div>
+
+        {% for item in store_data.items %}
+        <div class="store-item cart-item flex flex-wrap items-start gap-3 rounded-xl border border-slate-100 bg-slate-50 p-3 sm:flex-nowrap sm:gap-4" data-cart-item-id="{{ item.id }}" data-update-url="{% url 'landing_app:update_cart' item.id %}" data-remove-url="{% url 'landing_app:remove_cart' item.id %}" data-store-name="{{ store_name }}" data-item-subtotal="{{ item.subtotal }}">
+          <input type="checkbox" class="item-checkbox shrink-0 cursor-pointer mt-0.5" data-cart-item-id="{{ item.id }}">
+          <div class="size-20 shrink-0 overflow-hidden rounded-xl bg-slate-100">
+            {% if item.product.image %}
+              <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="size-full object-cover">
+            {% else %}
+              <div class="flex size-full items-center justify-center text-slate-400">
+                <i class="fas fa-image text-xl"></i>
+              </div>
+            {% endif %}
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-semibold text-slate-900 line-clamp-2">{{ item.product.name }}</p>
+            <p class="mt-1 text-xs text-slate-500">{{ item.variant|default:"Varian standar" }}</p>
+            <p class="mt-1 text-sm font-bold text-blue-600">Rp {{ item.product.price|intcomma }}</p>
+          </div>
+          <div class="flex w-full items-end gap-2 sm:w-auto sm:flex-col">
+            <button class="cqbtn js-remove-btn inline-flex size-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-500 disabled:opacity-40" type="button" aria-label="Hapus item" disabled>
+              <i class="fas fa-trash"></i>
+            </button>
+            <div class="ml-auto flex items-center gap-1 rounded-full border border-slate-200 bg-white">
+              <button class="cqbtn js-qty-btn size-7 flex items-center justify-center text-slate-500 hover:text-slate-700 disabled:opacity-40" type="button" data-delta="-1" data-input-id="cq{{ item.id }}" disabled>-</button>
+              <input class="cqval w-10 border-0 bg-transparent text-center text-sm font-semibold outline-none" id="cq{{ item.id }}" value="{{ item.quantity }}" readonly disabled>
+              <button class="cqbtn js-qty-btn size-7 flex items-center justify-center text-slate-500 hover:text-slate-700 disabled:opacity-40" type="button" data-delta="1" data-input-id="cq{{ item.id }}" disabled>+</button>
+            </div>
+            <p class="w-full text-right text-xs text-slate-500">Subtotal: <strong class="js-item-subtotal text-blue-600">Rp {{ item.subtotal|intcomma }}</strong></p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% empty %}
+      <div class="rounded-2xl border border-slate-200 bg-white p-8 text-center">
+        <i class="fas fa-shopping-cart text-4xl text-slate-300"></i>
+        <p class="mt-4 text-slate-500">Keranjang masih kosong. Yuk pilih produk dulu.</p>
+        <a href="{{ product_list_url }}" class="mt-4 inline-flex items-center gap-2 rounded-full bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-700">
+          <i class="fas fa-bag-shopping"></i>
+          Mulai Belanja
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm h-fit lg:sticky lg:top-6">
+      <p class="text-base font-bold text-slate-900">Ringkasan Pesanan</p>
+      <div class="mt-4 space-y-3 text-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-500">Total Item Terpilih</span>
+          <span class="font-semibold text-slate-900" id="selectedItemsCount">0</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-500">Toko</span>
+          <span class="text-xs text-slate-500" id="selectedStoreName">-</span>
+        </div>
+        <div class="border-t border-slate-100 pt-3">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-slate-900">Total yang Harus Dibayar</span>
+            <span class="text-lg font-black text-blue-600" id="cartGrandTotal">Rp 0</span>
+          </div>
+        </div>
+      </div>
+      <a id="checkoutBtn" href="#" class="mt-4 flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-base font-semibold text-white opacity-50 transition hover:bg-blue-700" style="pointer-events:none">
+        
+        Checkout Sekarang
+      </a>
+
+    </div>
+  </div>
+</div>
+
+<!-- Partners Section -->
+{% include 'storefront/layouts/komponen/_mitra_section.html' %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  let selectedStore = null;
+  let storeData = {};
+
+  function getCookie(name) {
+    const cookies = document.cookie ? document.cookie.split('; ') : [];
+    for (let i = 0; i < cookies.length; i++) {
+      const parts = cookies[i].split('=');
+      if (decodeURIComponent(parts[0]) === name) return decodeURIComponent(parts.slice(1).join('='));
+    }
+    return '';
+  }
+
+  function formatRupiah(value) {
+    return 'Rp ' + (Number(value) || 0).toLocaleString('id-ID');
+  }
+
+  function toNumber(value) {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+
+  function buildCheckoutUrl(storeName, selectedItemIds) {
+    if (!selectedItemIds || !selectedItemIds.length) {
+      return '#';
+    }
+
+    const params = new URLSearchParams();
+    if (storeName) {
+      params.append('store', storeName);
+    }
+    selectedItemIds.forEach(function(itemId) {
+      params.append('items', String(itemId));
+    });
+
+    const query = params.toString();
+    return "{% url 'landing_app:checkout' %}" + (query ? ('?' + query) : '');
+  }
+
+  async function confirmStoreClear(storeName) {
+    if (typeof Swal !== 'undefined' && typeof Swal.fire === 'function') {
+      const result = await Swal.fire({
+        icon: 'warning',
+        title: 'Hapus semua produk?',
+        text: 'Semua produk dari toko ' + storeName + ' akan dihapus dari keranjang.',
+        showCloseButton: true,
+        closeButtonAriaLabel: 'Tutup dialog',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, hapus semua',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#dc2626',
+        cancelButtonColor: '#64748b'
+      });
+      return !!result.isConfirmed;
+    }
+
+    return window.confirm('Hapus semua produk dari toko ' + storeName + '?');
+  }
+
+  function updateSummary() {
+    const selectedItemsCount = document.getElementById('selectedItemsCount');
+    const selectedStoreName = document.getElementById('selectedStoreName');
+    const grandTotal = document.getElementById('cartGrandTotal');
+    const checkoutBtn = document.getElementById('checkoutBtn');
+    const checkoutStepLink = document.getElementById('checkoutStepLink');
+    const checkoutStepCircle = document.getElementById('checkoutStepCircle');
+    const checkoutStepLockIcon = document.getElementById('checkoutStepLockIcon');
+
+    // Hitung dari semua selected items di semua toko
+    let selectedCount = 0;
+    let selectedTotal = 0;
+    let selectedStoreName_val = null;
+    const selectedItemIds = [];
+
+    document.querySelectorAll('.item-checkbox:checked').forEach(function(checkbox) {
+      selectedCount++;
+      selectedItemIds.push(checkbox.dataset.cartItemId);
+      const row = checkbox.closest('.store-item');
+      if (row) {
+        const subtotal = toNumber(row.dataset.itemSubtotal);
+        selectedTotal += subtotal;
+        if (!selectedStoreName_val) {
+          selectedStoreName_val = row.dataset.storeName;
+        }
+      }
+    });
+
+    if (selectedItemsCount) selectedItemsCount.textContent = selectedCount;
+    if (selectedStoreName) selectedStoreName.textContent = selectedStoreName_val || '-';
+    if (grandTotal) grandTotal.textContent = formatRupiah(selectedTotal);
+
+    const checkoutUrl = buildCheckoutUrl(selectedStoreName_val || '', selectedItemIds);
+
+    if (checkoutBtn) {
+      if (selectedCount > 0) {
+        checkoutBtn.classList.remove('opacity-50');
+        checkoutBtn.style.pointerEvents = 'auto';
+        checkoutBtn.href = checkoutUrl;
+      } else {
+        checkoutBtn.classList.add('opacity-50');
+        checkoutBtn.style.pointerEvents = 'none';
+        checkoutBtn.href = '#';
+      }
+    }
+
+    if (checkoutStepLink) {
+      if (selectedCount > 0) {
+        checkoutStepLink.classList.remove('pointer-events-none', 'opacity-60', 'text-slate-400');
+        checkoutStepLink.classList.add('text-slate-500');
+        checkoutStepLink.removeAttribute('tabindex');
+        checkoutStepLink.setAttribute('aria-disabled', 'false');
+        checkoutStepLink.href = checkoutUrl;
+
+        if (checkoutStepCircle) {
+          checkoutStepCircle.classList.remove('bg-blue-600', 'text-white');
+          checkoutStepCircle.classList.add('bg-slate-200', 'text-slate-500');
+        }
+        if (checkoutStepLockIcon) {
+          checkoutStepLockIcon.classList.add('hidden');
+        }
+      } else {
+        checkoutStepLink.classList.add('pointer-events-none', 'opacity-60', 'text-slate-400');
+        checkoutStepLink.classList.remove('text-slate-500');
+        checkoutStepLink.setAttribute('tabindex', '-1');
+        checkoutStepLink.setAttribute('aria-disabled', 'true');
+        checkoutStepLink.href = '#';
+
+        if (checkoutStepCircle) {
+          checkoutStepCircle.classList.remove('bg-blue-600', 'text-white');
+          checkoutStepCircle.classList.add('bg-slate-200', 'text-slate-500');
+        }
+        if (checkoutStepLockIcon) {
+          checkoutStepLockIcon.classList.remove('hidden');
+        }
+      }
+    }
+  }
+
+  function updateStoreHeader(storeName) {
+    const section = document.querySelector('.store-section[data-store-name="' + storeName + '"]');
+    if (!section) return;
+
+    const itemCountEl = section.querySelector('.js-store-item-count');
+    const subtotalEl = section.querySelector('.js-store-subtotal');
+
+    // Hitung hanya dari selected items di toko ini
+    let checkedCount = 0;
+    let checkedTotal = 0;
+    section.querySelectorAll('.item-checkbox:checked').forEach(function(checkbox) {
+      checkedCount++;
+      const row = checkbox.closest('.store-item');
+      if (row) {
+        checkedTotal += toNumber(row.dataset.itemSubtotal);
+      }
+    });
+
+    if (itemCountEl) {
+      // Tampilkan jumlah total items di toko (tidak hanya selected)
+      const totalItems = section.querySelectorAll('.store-item').length;
+      itemCountEl.textContent = totalItems + ' produk';
+    }
+    if (subtotalEl) {
+      // Tampilkan hanya subtotal dari selected items
+      subtotalEl.textContent = formatRupiah(checkedTotal);
+    }
+  }
+
+  function updateItemCheckboxesState(storeName) {
+    const section = document.querySelector('.store-section[data-store-name="' + storeName + '"]');
+    if (!section) return;
+
+    const itemCheckboxes = section.querySelectorAll('.item-checkbox');
+    const storeCheckbox = section.querySelector('.store-checkbox');
+    if (!storeCheckbox) return;
+
+    // Hitung berapa item yang checked
+    let checkedCount = 0;
+    itemCheckboxes.forEach(function(cb) {
+      if (cb.checked) checkedCount++;
+    });
+
+    // Jika semua item checked, store checkbox checked
+    if (checkedCount === itemCheckboxes.length && itemCheckboxes.length > 0) {
+      storeCheckbox.checked = true;
+    } else {
+      storeCheckbox.checked = false;
+    }
+  }
+
+  function syncStoreVisibility() {
+    // Setiap item bisa diklik checkboxnya kapan saja
+    // Hanya enable/disable buttons berdasarkan checked state
+    document.querySelectorAll('.store-item').forEach(function(item) {
+      const checkbox = item.querySelector('.item-checkbox');
+      if (checkbox && checkbox.checked) {
+        item.style.opacity = '1';
+        item.querySelectorAll('.cqbtn').forEach(function(btn) { btn.disabled = false; });
+      } else {
+        item.style.opacity = '0.6';
+        item.querySelectorAll('.cqbtn').forEach(function(btn) { btn.disabled = true; });
+      }
+    });
+  }
+
+  document.querySelectorAll('.store-checkbox').forEach(function(checkbox) {
+    checkbox.addEventListener('change', function() {
+      const storeName = this.dataset.storeName;
+      const section = document.querySelector('.store-section[data-store-name="' + storeName + '"]');
+      if (!section) return;
+      const itemCheckboxes = section.querySelectorAll('.item-checkbox');
+
+      // Ketika store checkbox dicentang/dibuka, sinkronisasi semua item checkbox
+      itemCheckboxes.forEach(function(cb) {
+        cb.checked = this.checked;
+      }.bind(this));
+
+      updateItemCheckboxesState(storeName);
+      updateStoreHeader(storeName);
+      syncStoreVisibility();
+      updateSummary();
+    });
+  });
+
+  {% for store_name, store_data in stores.items %}
+    storeData['{{ store_name }}'] = { subtotal: {{ store_data.subtotal }}, totalItems: {{ store_data.items|length }} };
+  {% endfor %}
+  
+  // Initialize semua store header dengan subtotal Rp 0
+  document.querySelectorAll('.store-section').forEach(function(section) {
+    const storeName = section.dataset.storeName;
+    updateStoreHeader(storeName);
+  });
+  
+  syncStoreVisibility();
+  updateSummary();
+
+  async function syncCartItem(row, nextQty) {
+    const cartItemId = row.dataset.cartItemId;
+    const updateUrl = row.dataset.updateUrl;
+    const currentItemSubtotal = toNumber(row.dataset.itemSubtotal);
+    const formData = new FormData();
+    formData.append('cart_item_id', cartItemId);
+    formData.append('quantity', String(nextQty));
+    const response = await fetch(updateUrl, {
+      method: 'POST', body: formData,
+      headers: { 'X-CSRFToken': getCookie('csrftoken'), 'X-Requested-With': 'XMLHttpRequest' }
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success) throw new Error(data.message || 'Gagal memperbarui keranjang');
+
+    const nextItemSubtotal = toNumber(data.item_total);
+    const subtotalEl = row.querySelector('.js-item-subtotal');
+    if (subtotalEl) subtotalEl.textContent = formatRupiah(nextItemSubtotal);
+    row.dataset.itemSubtotal = String(nextItemSubtotal);
+
+    const storeName = row.dataset.storeName;
+    if (storeData[storeName]) {
+      const diff = nextItemSubtotal - currentItemSubtotal;
+      storeData[storeName].subtotal = Math.max(0, toNumber(storeData[storeName].subtotal) + diff);
+    }
+
+    updateStoreHeader(storeName);
+
+    if (typeof setHeaderCartCount === 'function' && typeof data.item_count !== 'undefined') {
+      setHeaderCartCount(data.item_count);
+    }
+
+    // Update summary jika item sedang dipilih
+    const checkbox = row.querySelector('.item-checkbox');
+    if (checkbox && checkbox.checked) {
+      updateSummary();
+    }
+  }
+
+  async function removeCartItem(row, options) {
+    options = options || {};
+
+    const removeUrl = row.dataset.removeUrl;
+    if (!removeUrl) throw new Error('URL hapus item tidak ditemukan');
+
+    const storeName = row.dataset.storeName;
+    const itemSubtotal = toNumber(row.dataset.itemSubtotal);
+
+    const response = await fetch(removeUrl, {
+      method: 'POST',
+      headers: { 'X-CSRFToken': getCookie('csrftoken'), 'X-Requested-With': 'XMLHttpRequest' }
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success) throw new Error(data.message || 'Gagal menghapus item');
+
+    const section = row.closest('.store-section');
+    row.remove();
+
+    if (storeData[storeName]) {
+      storeData[storeName].totalItems = Math.max(0, toNumber(storeData[storeName].totalItems) - 1);
+      storeData[storeName].subtotal = Math.max(0, toNumber(storeData[storeName].subtotal) - itemSubtotal);
+    }
+
+    if (section) {
+      const remainingItems = section.querySelectorAll('.store-item').length;
+      if (remainingItems === 0) {
+        section.remove();
+        delete storeData[storeName];
+        if (selectedStore === storeName) {
+          selectedStore = null;
+        }
+      } else {
+        updateStoreHeader(storeName);
+      }
+    }
+
+    if (typeof setHeaderCartCount === 'function' && typeof data.item_count !== 'undefined') {
+      setHeaderCartCount(data.item_count);
+    }
+
+    if (!document.querySelector('.store-section')) {
+      return { cartEmptied: true };
+    }
+
+    if (!options.skipSummary) {
+      syncStoreVisibility();
+      updateSummary();
+    }
+
+    return { cartEmptied: false };
+  }
+
+  async function removeStoreItems(storeName) {
+    const section = document.querySelector('.store-section[data-store-name="' + storeName + '"]');
+    if (!section) return;
+
+    const rows = Array.from(section.querySelectorAll('.store-item'));
+    for (let i = 0; i < rows.length; i++) {
+      await removeCartItem(rows[i], { skipSummary: true, skipReload: true });
+    }
+
+    if (!document.querySelector('.store-section')) {
+      return { cartEmptied: true };
+    }
+
+    syncStoreVisibility();
+    updateSummary();
+    return { cartEmptied: false };
+  }
+
+  async function showSuccessToastAndMaybeReload(message, shouldReloadAfterClose) {
+    let toastResult = null;
+
+    if (typeof toast === 'function') {
+      toastResult = toast(message, 'success');
+    }
+
+    if (!shouldReloadAfterClose) {
+      return;
+    }
+
+    if (toastResult && typeof toastResult.then === 'function') {
+      try {
+        await toastResult;
+      } catch (error) {
+        // Ignore toast promise errors and continue reload fallback.
+      }
+    } else {
+      await new Promise(function(resolve) {
+        setTimeout(resolve, 2600);
+      });
+    }
+
+    window.location.reload();
+  }
+
+  document.querySelectorAll('.item-checkbox').forEach(function(checkbox) {
+    checkbox.addEventListener('change', function() {
+      const cartItemId = this.dataset.cartItemId;
+      const row = document.querySelector('[data-cart-item-id="' + cartItemId + '"]');
+      if (!row) return;
+
+      const storeName = row.dataset.storeName;
+      updateItemCheckboxesState(storeName);
+      updateStoreHeader(storeName);
+      syncStoreVisibility();
+      updateSummary();
+    });
+  });
+
+  document.querySelectorAll('.js-qty-btn').forEach(function(btn) {
+    btn.addEventListener('click', async function() {
+      const inputId = this.dataset.inputId;
+      const delta = Number(this.dataset.delta || 0);
+      const input = document.getElementById(inputId);
+      const row = this.closest('[data-cart-item-id]');
+      if (!input || !row) return;
+      const current = Number(input.value || 1);
+      const next = Math.max(1, current + delta);
+      if (next === current) return;
+      input.value = String(next);
+      try {
+        await syncCartItem(row, next);
+      } catch (error) {
+        input.value = String(current);
+        if (typeof toast === 'function') toast(error.message || 'Gagal update jumlah produk', 'error');
+      }
+    });
+  });
+
+  document.querySelectorAll('.js-remove-btn').forEach(function(btn) {
+    btn.addEventListener('click', async function() {
+      const row = this.closest('[data-cart-item-id]');
+      if (!row) return;
+
+      try {
+        const result = await removeCartItem(row);
+        await showSuccessToastAndMaybeReload('Berhasil menghapus item dari keranjang.', !!(result && result.cartEmptied));
+      } catch (error) {
+        if (typeof toast === 'function') toast(error.message || 'Gagal menghapus item.', 'error');
+      }
+    });
+  });
+
+  document.querySelectorAll('.js-remove-store-btn').forEach(function(btn) {
+    btn.addEventListener('click', async function() {
+      const storeName = this.dataset.storeName;
+      if (!storeName) return;
+
+      const approved = await confirmStoreClear(storeName);
+      if (!approved) return;
+
+      this.disabled = true;
+      try {
+        const result = await removeStoreItems(storeName);
+        await showSuccessToastAndMaybeReload('Berhasil menghapus semua item dari keranjang.', !!(result && result.cartEmptied));
+      } catch (error) {
+        if (typeof toast === 'function') toast(error.message || 'Gagal menghapus semua item.', 'error');
+      } finally {
+        this.disabled = false;
+      }
+    });
+  });
+})();
+</script>
+{% endblock %}

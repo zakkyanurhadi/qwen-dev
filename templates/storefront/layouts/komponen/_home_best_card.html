@@ -1,0 +1,57 @@
+{% load static %}
+{% load humanize %}
+
+<article class="home-best-card group flex h-full shrink-0 snap-start flex-col overflow-hidden rounded-[28px] border border-slate-200 bg-white transition duration-300 hover:border-blue-200">
+  <a href="{% url 'landing_app:product_detail' slug=product.slug %}" class="block aspect-square overflow-hidden bg-[linear-gradient(180deg,#f8fbff_0%,#eef4ff_100%)]" aria-label="{{ product.name }}">
+    {% if product.main_image %}
+      <img src="{{ product.main_image.url }}" alt="{{ product.name }}" class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.06]">
+    {% else %}
+      <div class="flex h-full w-full items-center justify-center text-slate-300">
+        <i class="fas fa-image text-4xl"></i>
+      </div>
+    {% endif %}
+  </a>
+  <div class="flex flex-1 flex-col gap-3 p-4">
+    <p class="min-h-[2.85rem] text-[13px] font-semibold leading-6 text-slate-800">{{ product.name }}</p>
+    <div class="prod-price">
+      <p class="prod-price-current"><span class="rp">Rp</span>{{ product.final_price|intcomma }}</p>
+      {% if product.discount_percentage > 0 %}
+      {% with original_price=product.price %}
+      <p class="prod-price-original">Rp {{ original_price|intcomma }}</p>
+      {% endwith %}
+      <span class="prod-price-discount">-{{ product.discount_percentage }}%</span>
+      {% endif %}
+    </div>
+    <div class="mt-auto flex items-end justify-between gap-3 pt-3">
+      <div class="flex min-w-0 flex-col gap-1.5">
+        <div class="home-best-rating inline-flex items-center gap-1.5 font-semibold text-amber-500">
+          <span>&#9733;</span>
+          <span class="text-slate-600">{{ product.review_rating|default:0|floatformat:"1u" }}</span>
+        </div>
+        <div class="inline-flex min-w-0 items-center gap-1.5 text-[11px] text-slate-500">
+          <i class="fa-solid fa-location-dot shrink-0 text-[11px] text-slate-400"></i>
+          <span class="truncate">{{ product.shop_district|default:"Sleman" }}</span>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="home-cart-quick-add js-home-cart-btn inline-flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center rounded-[14px] border border-blue-100 bg-blue-50"
+        onclick="if (window.homeQuickAdd) { window.homeQuickAdd(this, event); } else if (typeof addToCart === 'function') { addToCart({{ product.id }}, this); }"
+        aria-label="Tambah ke keranjang"
+        data-product-id="{{ product.id }}"
+        data-product-name="{{ product.name }}"
+        data-add-url="{% url 'landing_app:add_to_cart' product.id %}">
+        <img src="{% static 'storefront/assetsfront/images/icons/shopping-cart-plus.svg' %}" alt="Tambah ke keranjang" class="home-best-cart-icon object-contain">
+      </button>
+    </div>
+
+    <div class="hidden" aria-hidden="true">
+      {% for variation in product.variations.all %}
+        {% if variation.variant_name %}
+          <span class="js-product-variant" data-variant="{{ variation.variant_name }}"></span>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</article>

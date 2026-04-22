@@ -1,0 +1,42 @@
+{% load static humanize category_icons %}
+
+<section class="space-y-5">
+  <div class="flex items-end justify-between gap-3">
+    <div>
+      <p class="mt-2 text-2xl font-black text-slate-900 md:text-3xl">Kategori</p>
+    </div>
+    
+  </div>
+
+  {% if categories %}
+  <div class="pb-1">
+    <div class="home-cat-scroll touch-pan-x overflow-x-auto pb-1">
+      <div class="home-cat-mobile-track">
+      {% for cat in categories %}
+      <a
+        href="{{ category_url|default:'#' }}?slug={{ cat.slug }}"
+        class="home-cat-mobile-card home-cat-card group flex flex-col items-center justify-center gap-3 p-4 text-center transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(15,23,42,0.12)]"
+        aria-label="Kategori {{ cat.name }}"
+      >
+        <span
+          class="home-cat-icon-wrap relative inline-flex items-center justify-center {{ cat.icon_text_class }}"
+          style="background-color:{% if cat.icon_key == 'drink' %}#e0f7f4{% elif cat.icon_key == 'craft' %}#f0eaff{% elif cat.icon_key == 'fashion' %}#ffe8ee{% elif cat.icon_key == 'agriculture' %}#e8f8ee{% elif cat.icon_key == 'service' %}#e8eeff{% else %}#f3f5f9{% endif %};"
+        >
+          <span class="home-cat-icon-badge inline-flex items-center justify-center">
+            {% category_icon cat.icon_key "default" %}
+          </span>
+        </span>
+        <p class="min-h-[2.6rem] text-sm font-bold leading-5 text-slate-800">{{ cat.name }}</p>
+        
+      </a>
+      {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="rounded-[28px] border border-slate-200 bg-white p-8 text-center">
+    <i class="fas fa-shapes text-4xl text-slate-200"></i>
+    <p class="mt-4 text-slate-400">Belum ada kategori aktif.</p>
+  </div>
+  {% endif %}
+</section>

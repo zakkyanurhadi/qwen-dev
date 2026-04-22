@@ -1,0 +1,249 @@
+/* Ongkir Modal Styles */
+.ongkir-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+}
+
+.ongkir-overlay.is-open {
+  display: flex;
+}
+
+.ongkir-modal {
+  background: white;
+  border-radius: 16px;
+  width: 90%;
+  max-width: 500px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+.ongkir-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ongkir-modal-close {
+  background: none;
+  border: none;
+  font-size: 28px;
+  cursor: pointer;
+  color: #64748b;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ongkir-modal-close:hover {
+  color: #1e293b;
+}
+
+.ongkir-modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+.ongkir-field {
+  margin-bottom: 16px;
+}
+
+.ongkir-field label {
+  margin-bottom: 8px;
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.ongkir-field input,
+.ongkir-field select {
+  width: 100%;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 14px;
+  font-family: 'Poppins', sans-serif;
+  outline: none;
+}
+
+.ongkir-field input:focus,
+.ongkir-field select:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.ongkir-field input:disabled {
+  background: #f1f5f9;
+  color: #94a3b8;
+}
+
+#destStatusText {
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 14px;
+  background: #f8fafc;
+  color: #475569;
+}
+
+#destSearchWrapper {
+  position: relative;
+  margin-top: 8px;
+}
+
+.dest-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: white;
+  border: 1.5px solid #e2e8f0;
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+  max-height: 300px;
+  overflow-y: auto;
+  display: none;
+  z-index: 10;
+}
+
+.dest-dropdown.is-open {
+  display: block;
+}
+
+.dest-item {
+  padding: 12px;
+  cursor: pointer;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 14px;
+  color: #334155;
+}
+
+.dest-item:hover {
+  background: #f1f5f9;
+}
+
+.dest-item strong {
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.ongkir-error {
+  display: none;
+  margin-top: 12px;
+  padding: 12px;
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
+  border-radius: 12px;
+  color: #991b1b;
+  font-size: 13px;
+}
+
+.ongkir-error.is-visible {
+  display: block;
+}
+
+.ongkir-loading {
+  display: none;
+  margin-top: 12px;
+  padding: 12px;
+  background: #dbeafe;
+  border: 1px solid #93c5fd;
+  border-radius: 12px;
+  color: #1e40af;
+  font-size: 13px;
+  text-align: center;
+}
+
+.ongkir-loading.is-visible {
+  display: block;
+}
+
+.ongkir-results {
+  margin-top: 20px;
+}
+
+.ongkir-results.hidden {
+  display: none;
+}
+
+.ongkir-service-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  margin-bottom: 8px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ongkir-service-item:hover {
+  border-color: #3b82f6;
+  background: #eff6ff;
+}
+
+.ongkir-service-item.is-selected {
+  border-color: #3b82f6;
+  background: #eff6ff;
+}
+
+.ongkir-service-item input[type="radio"] {
+  width: auto;
+  margin: 0;
+  cursor: pointer;
+}
+
+.svc-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.svc-name {
+  font-weight: 600;
+  color: #1e293b;
+  font-size: 14px;
+}
+
+.svc-desc,
+.svc-etd {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.svc-cost {
+  text-align: right;
+  font-weight: 700;
+  color: #2563eb;
+  font-size: 14px;
+}
+
+.ongkir-btn-calc,
+.ongkir-apply-btn {
+  border: none;
+  cursor: pointer;
+  font-family: 'Poppins', sans-serif;
+}
+
+.ongkir-btn-calc:disabled,
+.ongkir-apply-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

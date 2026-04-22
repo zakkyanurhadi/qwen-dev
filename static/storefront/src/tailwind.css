@@ -1,0 +1,38 @@
+@import "tailwindcss";
+@config "../../../tailwind.config.js";
+@source "../../../templates";
+@source "../../../static";
+
+:root {
+  --page-side-padding-mobile-min: 20px;
+  --page-side-padding-fluid: 5vw;
+  --page-side-padding-desktop: 160px;
+}
+
+body .px-55 {
+  padding-left: clamp(
+    var(--page-side-padding-mobile-min),
+    var(--page-side-padding-fluid),
+    var(--page-side-padding-desktop)
+  ) !important;
+  padding-right: clamp(
+    var(--page-side-padding-mobile-min),
+    var(--page-side-padding-fluid),
+    var(--page-side-padding-desktop)
+  ) !important;
+}
+
+@media (min-width: 1280px) {
+  body .px-55 {
+    padding-left: var(--page-side-padding-desktop) !important;
+    padding-right: var(--page-side-padding-desktop) !important;
+  }
+}
+
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}

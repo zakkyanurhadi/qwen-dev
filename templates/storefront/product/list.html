@@ -1,0 +1,194 @@
+{% extends 'storefront/layouts/base.html' %}
+{% load humanize %}
+{% block title %}Semua Produk - Kopmas Shop{% endblock %}
+
+{% block content %}
+{% url 'landing_app:search' as product_list_url %}
+<section class="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+  {% include 'storefront/layouts/komponen/_breadcrumb.html' with parent_label='Produk' current_label='Semua Produk' %}
+
+  <div class="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+    <aside class="h-fit rounded-[30px] border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 6h16"></path>
+            <path d="M7 12h10"></path>
+            <path d="M10 18h4"></path>
+          </svg>
+        </div>
+        <div>
+          <p class="text-lg font-bold text-slate-900">Filter Produk</p>
+          <p class="text-sm text-slate-500">Cari, sortir, dan sempitkan hasil produk.</p>
+        </div>
+      </div>
+
+      <form method="get" action="{{ product_list_url }}" class="mt-6 space-y-5">
+        <div>
+          <label for="product-search" class="mb-2 block text-sm font-semibold text-slate-700">Pencarian</label>
+          <input id="product-search" type="text" name="search" value="{{ search_query }}" placeholder="Cari produk..." class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-300 focus:bg-white focus:ring-4 focus:ring-blue-100">
+        </div>
+
+        <div>
+          <label for="product-category" class="mb-2 block text-sm font-semibold text-slate-700">Kategori</label>
+          <select id="product-category" name="category" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-300 focus:bg-white focus:ring-4 focus:ring-blue-100">
+            <option value="">Semua Kategori</option>
+            {% for cat in categories %}
+              <option value="{{ cat.id }}" {% if current_category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label for="product-status" class="mb-2 block text-sm font-semibold text-slate-700">Status</label>
+          <select id="product-status" name="status" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-300 focus:bg-white focus:ring-4 focus:ring-blue-100">
+            <option value="">Semua Status</option>
+            {% for status, label in status_choices %}
+              <option value="{{ status }}" {% if current_status == status %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+          <div>
+            <label for="min-price" class="mb-2 block text-sm font-semibold text-slate-700">Harga Minimum</label>
+            <div class="relative">
+              <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">Rp</span>
+              <input id="min-price" type="number" name="min_price" value="{{ min_price }}" placeholder="0" class="w-full rounded-2xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition focus:border-blue-300 focus:bg-white focus:ring-4 focus:ring-blue-100">
+            </div>
+          </div>
+          <div>
+            <label for="max-price" class="mb-2 block text-sm font-semibold text-slate-700">Harga Maksimum</label>
+            <div class="relative">
+              <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">Rp</span>
+              <input id="max-price" type="number" name="max_price" value="{{ max_price }}" placeholder="999000" class="w-full rounded-2xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition focus:border-blue-300 focus:bg-white focus:ring-4 focus:ring-blue-100">
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="product-sort" class="mb-2 block text-sm font-semibold text-slate-700">Urutkan</label>
+          <select id="product-sort" name="sort" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-300 focus:bg-white focus:ring-4 focus:ring-blue-100">
+            <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Terbaru</option>
+            <option value="price_low" {% if current_sort == 'price_low' %}selected{% endif %}>Harga: Rendah ke Tinggi</option>
+            <option value="price_high" {% if current_sort == 'price_high' %}selected{% endif %}>Harga: Tinggi ke Rendah</option>
+            <option value="popular" {% if current_sort == 'popular' %}selected{% endif %}>Populer</option>
+            <option value="rating" {% if current_sort == 'rating' %}selected{% endif %}>Rating Tertinggi</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-3 pt-2">
+          <button type="submit" class="inline-flex items-center justify-center rounded-full bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700">
+            Terapkan Filter
+          </button>
+          <a href="{{ product_list_url }}" class="inline-flex items-center justify-center rounded-full border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50">
+            Reset
+          </a>
+        </div>
+      </form>
+    </aside>
+
+    <div class="space-y-6">
+      <section class="rounded-[32px] bg-[linear-gradient(135deg,#0f4fd6_0%,#2563eb_50%,#0f172a_100%)] px-6 py-8 text-white shadow-lg sm:px-8">
+        <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div class="max-w-2xl">
+            <p class="text-sm font-semibold uppercase tracking-[0.22em] text-blue-100">Etalase Produk</p>
+            <p class="mt-2 text-3xl font-black leading-tight sm:text-4xl">Semua produk UMKM dalam satu katalog yang rapi.</p>
+            <p class="mt-3 text-sm leading-7 text-blue-100 sm:text-base">
+              {% if search_query or current_category %}
+                Menampilkan {{ total_products }} produk yang sesuai dengan filter aktif Anda.
+              {% else %}
+                Jelajahi {{ total_products }} produk aktif dari berbagai penjual lokal dan temukan yang paling relevan untuk kebutuhan Anda.
+              {% endif %}
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            {% if search_query %}
+              <span class="rounded-full bg-white/15 px-4 py-2 text-sm font-medium text-white/90">Pencarian: {{ search_query }}</span>
+            {% endif %}
+            {% if current_category %}
+              <span class="rounded-full bg-white/15 px-4 py-2 text-sm font-medium text-white/90">Kategori: {{ category_name|default:"Semua" }}</span>
+            {% endif %}
+            <span class="rounded-full bg-white/15 px-4 py-2 text-sm font-medium text-white/90">{{ total_products }} produk</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="rounded-[30px] border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p class="text-xl font-bold text-slate-900">Daftar Produk</p>
+            <p class="mt-1 text-sm text-slate-500">Tampilan grid atau list bisa dipilih sesuai kebutuhan.</p>
+          </div>
+
+          <div class="inline-flex w-full rounded-full bg-slate-100 p-1 sm:w-auto">
+            <button type="button" class="product-view-toggle active inline-flex flex-1 items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition sm:flex-none" id="gridView" data-view="grid">Grid</button>
+            <button type="button" class="product-view-toggle inline-flex flex-1 items-center justify-center rounded-full px-4 py-2 text-sm font-semibold text-slate-500 transition sm:flex-none" id="listView" data-view="list">List</button>
+          </div>
+        </div>
+
+        <div class="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3" id="productGrid" data-grid-cols="sm:grid-cols-2 xl:grid-cols-3">
+          {% for product in products %}
+            <div class="product-grid-item">
+              {% include 'storefront/layouts/komponen/_product_card.html' with product=product show_seller=True show_rating=True show_add_to_cart=True %}
+            </div>
+          {% empty %}
+            <div class="sm:col-span-2 xl:col-span-3">
+              {% include 'storefront/layouts/komponen/_empty_state.html' with title="Tidak Ada Produk Ditemukan" message="Coba ubah filter pencarian Anda atau lihat semua produk." action_url=product_list_url action_text="Lihat Semua Produk" show_suggestions=True %}
+            </div>
+          {% endfor %}
+        </div>
+
+        {% if is_paginated %}
+          {% include 'storefront/layouts/komponen/_pagination.html' with query_params=request.GET.urlencode %}
+        {% endif %}
+      </section>
+    </div>
+  </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const productGrid = document.getElementById('productGrid');
+  const gridView = document.getElementById('gridView');
+  const listView = document.getElementById('listView');
+
+  if (!productGrid || !gridView || !listView) return;
+
+  const gridCols = productGrid.dataset.gridCols || 'sm:grid-cols-2 xl:grid-cols-3';
+  const toggles = [gridView, listView];
+
+  function setActiveButton(activeButton) {
+    toggles.forEach((button) => {
+      const isActive = button === activeButton;
+      button.classList.toggle('active', isActive);
+      button.classList.toggle('bg-white', isActive);
+      button.classList.toggle('text-slate-900', isActive);
+      button.classList.toggle('shadow-sm', isActive);
+      button.classList.toggle('text-slate-500', !isActive);
+    });
+  }
+
+  function setGridView() {
+    productGrid.className = `mt-6 grid gap-5 ${gridCols}`;
+    productGrid.querySelectorAll('.product-grid-item').forEach((item) => {
+      item.className = 'product-grid-item';
+    });
+    setActiveButton(gridView);
+  }
+
+  function setListView() {
+    productGrid.className = 'mt-6 grid gap-5';
+    productGrid.querySelectorAll('.product-grid-item').forEach((item) => {
+      item.className = 'product-grid-item';
+    });
+    setActiveButton(listView);
+  }
+
+  gridView.addEventListener('click', setGridView);
+  listView.addEventListener('click', setListView);
+  setGridView();
+});
+</script>
+{% endblock %}

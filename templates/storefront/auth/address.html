@@ -1,0 +1,777 @@
+{% extends 'storefront/layouts/base.html' %}
+
+{% block body_class %}account-page{% endblock %}
+
+{% block title %}Alamat Saya - Kopmas Shop{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --blue: #2065fc;
+        --blue-l: #eef4ff;
+        --orange: #ff8a3d;
+        --red: #dc2626;
+        --red-l: #fef2f2;
+        --green-l: #ecfdf5;
+        --ink: #0f172a;
+        --ink3: #334155;
+        --muted: #64748b;
+        --surface3: #dbe2ea;
+        --rlg: 16px;
+        --sh-sm: 0 10px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    .pg { padding: 0; }
+
+    .ad-shell {
+        width: 100%;
+        max-width: 1520px;
+        margin: 0 auto;
+        padding: 20px 0 28px;
+    }
+
+    .ph {
+        margin-bottom: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .ph-title {
+        font-size: 24px;
+        line-height: 1.2;
+        font-weight: 800;
+        color: var(--ink);
+    }
+
+    .ph-sub {
+        margin-top: 4px;
+        font-size: 14px;
+        color: var(--muted);
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        border-radius: 10px;
+        padding: 0 14px;
+        border: 1px solid transparent;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .bp {
+        background: var(--blue);
+        color: #fff;
+    }
+
+    .bg {
+        background: #fff;
+        color: var(--ink3);
+        border-color: var(--surface3);
+    }
+
+    .bsm {
+        min-height: 34px;
+        padding: 0 10px;
+        font-size: 12px;
+        border-radius: 8px;
+    }
+
+    .bred {
+        background: var(--red-l);
+        color: var(--red);
+        border-color: rgba(239, 68, 68, .25);
+    }
+
+    .loc-wrap {
+        display: flex;
+        align-items: flex-start;
+        gap: 18px;
+    }
+
+    .loc-side-col {
+        flex: 0 0 280px;
+        position: sticky;
+        top: 96px;
+    }
+
+    .loc-card {
+        background: #fff;
+        border: 1.5px solid var(--surface3);
+        border-radius: var(--rlg);
+        box-shadow: var(--sh-sm);
+    }
+
+    .loc-side {
+        padding: 20px;
+        height: fit-content;
+    }
+
+    .loc-avatar {
+        width: 88px;
+        height: 88px;
+        border-radius: 999px;
+        object-fit: cover;
+        display: block;
+        margin: 0 auto 12px;
+        border: 2px solid var(--surface3);
+    }
+
+    .loc-fallback {
+        width: 88px;
+        height: 88px;
+        border-radius: 999px;
+        margin: 0 auto 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        background: linear-gradient(135deg, var(--blue), var(--orange));
+        color: #fff;
+    }
+
+    .loc-name {
+        text-align: center;
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--ink);
+    }
+
+    .loc-role {
+        text-align: center;
+        font-size: 14px;
+        color: var(--muted);
+        margin-top: 4px;
+    }
+
+    .loc-menu {
+        margin-top: 16px;
+        border-top: 1px solid var(--surface3);
+        padding-top: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .loc-menu a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--surface3);
+        color: var(--ink3);
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .loc-menu .menu-ic {
+        width: 20px;
+        text-align: center;
+        font-size: 18px;
+    }
+
+    .loc-menu .menu-ic.profile {
+        color: #3B82F6;
+    }
+
+    .loc-menu .menu-ic.orders {
+        color: #1E3A8A;
+    }
+
+    .loc-menu .menu-ic.notifications {
+        color: #EAB308;
+    }
+
+    .loc-menu .menu-ic.address {
+        color: #F97316;
+    }
+
+    .loc-menu a.active {
+        background: var(--blue);
+        color: #fff;
+        border-color: var(--blue);
+    }
+
+    .loc-menu a.active .menu-ic {
+        color: #fff;
+    }
+
+    .loc-menu a.logout {
+        color: var(--red);
+        border-color: rgba(239, 68, 68, .25);
+        background: var(--red-l);
+    }
+
+    .loc-main {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .loc-panel {
+        padding: 20px;
+    }
+
+    .loc-title {
+        font-size: 19px;
+        font-weight: 800;
+        color: var(--ink);
+        margin-bottom: 14px;
+    }
+
+    .loc-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .loc-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .loc-field.full {
+        grid-column: 1 / -1;
+    }
+
+    .loc-label {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--muted);
+    }
+
+    .loc-input {
+        width: 100%;
+        border: 1.5px solid var(--surface3);
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 14px;
+        outline: none;
+        background: #fff;
+        color: var(--ink);
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .loc-input:focus {
+        border-color: var(--blue);
+        box-shadow: 0 0 0 3px rgba(26, 78, 216, .08);
+    }
+
+    .loc-msg {
+        border-radius: 10px;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        background: var(--green-l);
+        color: #047857;
+        border: 1px solid #A7F3D0;
+    }
+
+    .loc-list {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .loc-item {
+        border: 1.5px solid var(--surface3);
+        border-radius: 12px;
+        padding: 14px;
+        background: #fff;
+    }
+
+    .loc-item.default {
+        border-color: var(--blue);
+        background: var(--blue-l);
+    }
+
+    .loc-item-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+
+    .loc-item-title {
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--ink);
+    }
+
+    .loc-badge {
+        font-size: 12px;
+        font-weight: 700;
+        color: #fff;
+        background: var(--blue);
+        border-radius: 999px;
+        padding: 3px 8px;
+    }
+
+    .loc-item-text {
+        font-size: 14px;
+        color: var(--ink3);
+        line-height: 1.55;
+    }
+
+    .loc-actions {
+        margin-top: 10px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .loc-empty {
+        border: 1.5px dashed var(--surface3);
+        border-radius: 12px;
+        padding: 24px;
+        text-align: center;
+        color: var(--muted);
+        grid-column: 1 / -1;
+    }
+
+    @media (max-width: 992px) {
+        .loc-wrap {
+            display: block;
+        }
+
+        .loc-side-col {
+            position: static;
+            top: auto;
+            margin-bottom: 12px;
+        }
+
+        .loc-grid,
+        .loc-list {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="pg active account-shell" id="pg-addresses" data-account-shell>
+    <div class="px-55 py-6">
+    {% include 'storefront/layouts/komponen/_account_page_header.html' with title='Alamat Saya' subtitle='Kelola alamat pengiriman untuk checkout lebih cepat' %}
+    <div class="loc-wrap">
+        <div class="loc-side-col" data-account-sidebar>
+            {% include 'storefront/layouts/komponen/_account_sidebar.html' with active_menu='addresses' %}
+        </div>
+
+        <div class="loc-main" data-account-content>
+            <div class="loc-card loc-panel">
+                <div class="loc-title">{% if edit_address %}Edit Alamat{% else %}Tambah Alamat{% endif %}</div>
+
+                {% if messages %}
+                {% for message in messages %}
+                <div class="loc-msg">{{ message }}</div>
+                {% endfor %}
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="{% if edit_address %}edit{% else %}add{% endif %}">
+                    {% if edit_address %}
+                    <input type="hidden" name="address_id" value="{{ edit_address.id }}">
+                    {% endif %}
+
+                    <div class="loc-grid">
+                        <div class="loc-field">
+                            <label class="loc-label">Label Alamat</label>
+                            <input type="text" name="label" class="loc-input" value="{{ edit_address.label|default:'Rumah' }}" placeholder="Rumah, Kantor, dll">
+                        </div>
+
+                        <div class="loc-field">
+                            <label class="loc-label">Nama Penerima</label>
+                            <input type="text" name="recipient_name" class="loc-input" value="{{ edit_address.recipient_name|default:'' }}" required>
+                        </div>
+
+                        <div class="loc-field full">
+                            <label class="loc-label">Nomor Telepon</label>
+                            <input type="number" name="recipient_phone" class="loc-input" value="{{ edit_address.recipient_phone|default:'' }}" required>
+                        </div>
+
+                        <div class="loc-field">
+                            <label class="loc-label">Provinsi</label>
+                            <select name="province_id" id="provinceSelect" class="loc-input" required>
+                                <option value="">-- Pilih Provinsi --</option>
+                                {% for province in provinces %}
+                                 <option value="{{ province.id }}" data-name="{{ province.name }}{{ province.nama }}">{{ province.name }}{{ province.nama }}</option>
+                                 {% endfor %}
+                            </select>
+                            <input type="hidden" name="province" id="provinceName">
+                        </div>
+
+                        <div class="loc-field">
+                            <label class="loc-label">Kota/Kabupaten</label>
+                            <select name="city_id" id="citySelect" class="loc-input" required disabled>
+                                <option value="">-- Pilih Provinsi Terlebih Dahulu --</option>
+                            </select>
+                            <input type="hidden" name="city" id="cityName">
+                        </div>
+
+                        <div class="loc-field">
+                            <label class="loc-label">Kecamatan</label>
+                            <select name="district_id" id="districtSelect" class="loc-input" disabled>
+                                <option value="">-- Pilih Kota/Kabupaten Terlebih Dahulu --</option>
+                            </select>
+                            <input type="hidden" name="sub_district" id="districtName">
+                        </div>
+
+                        <div class="loc-field">
+                            <label class="loc-label">Kelurahan</label>
+                            <select name="village_id" id="villageSelect" class="loc-input" disabled>
+                                <option value="">-- Pilih Kecamatan Terlebih Dahulu --</option>
+                            </select>
+                            <input type="hidden" name="village" id="villageName">
+                        </div>
+
+                        <!-- Hidden postal code field - auto-generated from RajaOngkir -->
+                        <input type="hidden" name="postal_code" id="postalCodeInput" value="{{ edit_address.postal_code|default:'' }}">
+
+                        <div class="loc-field full">
+                            <label class="loc-label">Alamat Lengkap</label>
+                            <textarea name="address" class="loc-input" rows="3" required>{{ edit_address.address|default:'' }}</textarea>
+                        </div>
+
+                        <div class="loc-field full" style="flex-direction:row;align-items:center;gap:8px;">
+                            <input type="checkbox" name="is_default" id="isDefault" {% if edit_address.is_default %}checked{% endif %}>
+                            <label for="isDefault" class="loc-label" style="margin:0;">Jadikan alamat utama</label>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="submit" class="btn bp">{% if edit_address %}Simpan Perubahan{% else %}Tambah Alamat{% endif %}</button>
+                        {% if edit_address %}
+                        <a href="{% url 'landing_app:addresses' %}" class="btn bg">Batal</a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+
+            <div class="loc-card loc-panel">
+                <div class="loc-title">Daftar Alamat</div>
+
+                <div class="loc-list">
+                    {% for address in addresses %}
+                    <article class="loc-item {% if address.is_default %}default{% endif %}">
+                        <div class="loc-item-top">
+                            <div class="loc-item-title">{{ address.label }}</div>
+                            {% if address.is_default %}<span class="loc-badge">Utama</span>{% endif %}
+                        </div>
+
+                        <div class="loc-item-text">
+                            <strong>{{ address.recipient_name }}</strong><br>
+                            {{ address.recipient_phone }}<br>
+                            {{ address.address }}, {{ address.city }}, {{ address.province }} {{ address.postal_code }}
+                        </div>
+
+                        <div class="loc-actions">
+                            <a href="?edit={{ address.id }}" class="btn bg bsm">Edit</a>
+
+                            {% if not address.is_default %}
+                            <form method="post" action="{% url 'landing_app:addresses' %}" style="display:inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="set_default">
+                                <input type="hidden" name="address_id" value="{{ address.id }}">
+                                <button type="submit" class="btn bg bsm">Jadikan Utama</button>
+                            </form>
+                            {% endif %}
+
+                            <form method="post" action="{% url 'landing_app:addresses' %}" style="display:inline;" onsubmit="return confirm('Yakin ingin menghapus alamat ini?');">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="address_id" value="{{ address.id }}">
+                                <button type="submit" class="btn bred bsm">Hapus</button>
+                            </form>
+                        </div>
+                    </article>
+                    {% empty %}
+                    <div class="loc-empty">Belum ada alamat. Tambahkan alamat pertama kamu lewat form di atas.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // API Integration: EMSIFA (Region Data)
+    document.addEventListener('DOMContentLoaded', function() {
+        const provinceSelect = document.getElementById('provinceSelect');
+        const citySelect = document.getElementById('citySelect');
+        const districtSelect = document.getElementById('districtSelect');
+        const villageSelect = document.getElementById('villageSelect');
+        
+        const provinceNameInput = document.getElementById('provinceName');
+        const cityNameInput = document.getElementById('cityName');
+        const districtNameInput = document.getElementById('districtName');
+        const villageNameInput = document.getElementById('villageName');
+        const postalCodeInput = document.getElementById('postalCodeInput');
+
+        // Helper to trigger physical change event
+        const triggerChange = (el) => el.dispatchEvent(new Event('change'));
+
+        // Load Cities Functional
+        const loadCities = async (provinceId, selectedIdOrName = null) => {
+            if (!provinceId) return;
+            citySelect.innerHTML = '<option value="">-- Loading Kota/Kabupaten --</option>';
+            citySelect.disabled = true;
+            try {
+                const response = await fetch(`/api/cities/?province_id=${provinceId}`);
+                const data = await response.json();
+                if (data.success && data.data) {
+                    citySelect.innerHTML = '<option value="">-- Pilih Kota/Kabupaten --</option>';
+                    data.data.forEach(city => {
+                        const option = document.createElement('option');
+                        option.value = city.id;
+                        const name = city.name || city.nama;
+                        option.dataset.name = name;
+                        option.textContent = name;
+                        if (selectedIdOrName && (city.id == selectedIdOrName || name == selectedIdOrName)) option.selected = true;
+                        citySelect.appendChild(option);
+                    });
+                    citySelect.disabled = false;
+                }
+            } catch (err) { console.error('Cities Error:', err); }
+        };
+
+        // Load Districts Functional
+        const loadDistricts = async (cityId, selectedIdOrName = null) => {
+            if (!cityId) return;
+            districtSelect.innerHTML = '<option value="">-- Loading Kecamatan --</option>';
+            districtSelect.disabled = true;
+            try {
+                const response = await fetch(`/api/districts/?city_id=${cityId}`);
+                const data = await response.json();
+                if (data.success && data.data) {
+                    districtSelect.innerHTML = '<option value="">-- Pilih Kecamatan --</option>';
+                    data.data.forEach(d => {
+                        const option = document.createElement('option');
+                        option.value = d.id;
+                        const name = d.name || d.nama;
+                        option.dataset.name = name;
+                        option.textContent = name;
+                        if (selectedIdOrName && (d.id == selectedIdOrName || name == selectedIdOrName)) option.selected = true;
+                        districtSelect.appendChild(option);
+                    });
+                    districtSelect.disabled = false;
+                }
+            } catch (err) { console.error('Districts Error:', err); }
+        };
+
+        // Load Villages Functional
+        const loadVillages = async (districtId, districtName, selectedIdOrName = null) => {
+            if (!districtId) return;
+            villageSelect.innerHTML = '<option value="">-- Loading Kelurahan --</option>';
+            villageSelect.disabled = true;
+            try {
+                const response = await fetch(`/api/villages/?district_id=${districtId}&district_name=${encodeURIComponent(districtName)}`);
+                const data = await response.json();
+                if (data.success && data.data) {
+                    villageSelect.innerHTML = '<option value="">-- Pilih Kelurahan --</option>';
+                    data.data.forEach(v => {
+                        const option = document.createElement('option');
+                        option.value = v.id;
+                        const name = v.name || v.nama;
+                        option.dataset.name = name;
+                        option.textContent = name;
+                        option.dataset.postcodes = JSON.stringify(v.postcodes || []);
+                        if (selectedIdOrName && (v.id == selectedIdOrName || name == selectedIdOrName)) option.selected = true;
+                        villageSelect.appendChild(option);
+                    });
+                    villageSelect.disabled = false;
+                }
+            } catch (err) { console.error('Villages Error:', err); }
+        };
+
+        // Event Listeners
+        provinceSelect?.addEventListener('change', async function() {
+            provinceNameInput.value = this.options[this.selectedIndex]?.dataset?.name || '';
+            await loadCities(this.value);
+            districtSelect.innerHTML = '<option value="">-- Pilih Kota/Kabupaten Terlebih Dahulu --</option>';
+            districtSelect.disabled = true;
+            villageSelect.innerHTML = '<option value="">-- Pilih Kecamatan Terlebih Dahulu --</option>';
+            villageSelect.disabled = true;
+        });
+
+        citySelect?.addEventListener('change', async function() {
+            cityNameInput.value = this.options[this.selectedIndex]?.dataset?.name || '';
+            await loadDistricts(this.value);
+            villageSelect.innerHTML = '<option value="">-- Pilih Kecamatan Terlebih Dahulu --</option>';
+            villageSelect.disabled = true;
+        });
+
+        districtSelect?.addEventListener('change', async function() {
+            const name = this.options[this.selectedIndex]?.dataset?.name || '';
+            districtNameInput.value = name;
+            await loadVillages(this.value, name);
+        });
+
+        villageSelect?.addEventListener('change', async function() {
+            const opt = this.options[this.selectedIndex];
+            villageNameInput.value = opt?.dataset?.name || '';
+            
+            // Auto-fetch postal code from RajaOngkir based on all location info
+            if (districtNameInput.value && villageNameInput.value && cityNameInput.value && provinceNameInput.value) {
+                await fetchPostalCodeFromRajaOngkir(
+                    villageNameInput.value,
+                    districtNameInput.value,
+                    cityNameInput.value,
+                    provinceNameInput.value
+                );
+            }
+        });
+
+        // Fetch postal code from RajaOngkir - with city and province for accuracy
+        const fetchPostalCodeFromRajaOngkir = async (villageName, districtName, cityName, provinceName) => {
+            try {
+                // Build query with all location info for better accuracy
+                const query = `${villageName} ${districtName} ${cityName} ${provinceName}`;
+                console.log('🔍 Fetching postal code for:', query);
+                
+                const response = await fetch(`/api/shipping/search-destination/?search=${encodeURIComponent(query)}`);
+                console.log('📡 Response status:', response.status);
+                
+                if (!response.ok) {
+                    console.error('❌ API error:', response.status, response.statusText);
+                    showPostalCodeToast('error', 'Gagal mengambil kode pos dari server');
+                    return;
+                }
+                
+                const data = await response.json();
+                console.log('📦 Full Response:', JSON.stringify(data, null, 2));
+                
+                // Handle response - RajaOngkir format: data.data.data is array
+                let results = [];
+                if (data.success) {
+                    // The actual results are in data.data.data (nested)
+                    if (Array.isArray(data.data?.data)) {
+                        results = data.data.data;
+                        console.log('✓ Found format: data.data.data is array');
+                    } 
+                    // Fallback: check other formats
+                    else if (data.data?.results) {
+                        results = data.data.results;
+                        console.log('✓ Found format: data.data.results');
+                    } 
+                    else if (Array.isArray(data.data)) {
+                        results = data.data;
+                        console.log('✓ Found format: data.data is array');
+                    }
+                }
+                
+                console.log('🔎 Results:', results);
+                console.log('🔎 Results length:', results.length);
+                
+                if (results && results.length > 0) {
+                    const firstResult = results[0];
+                    console.log('🎯 First result:', JSON.stringify(firstResult, null, 2));
+                    
+                    // RajaOngkir uses "zip_code" field
+                    const postalCode = firstResult.zip_code 
+                                    || firstResult.postal_code 
+                                    || firstResult.postalCode 
+                                    || firstResult.kode_pos;
+                    
+                    if (postalCode) {
+                        console.log('✅ Postal code found:', postalCode);
+                        document.getElementById('postalCodeInput').value = postalCode;
+                        
+                        // Auto-fill "Alamat Lengkap" (Address textarea)
+                        // Build formatted address: Kelurahan, Kecamatan, Kota, Provinsi
+                        const formattedAddress = `${firstResult.subdistrict_name}, ${firstResult.district_name}, ${firstResult.city_name}, ${firstResult.province_name}`;
+                        const addressTextarea = document.querySelector('textarea[name="address"]');
+                        if (addressTextarea && !addressTextarea.value) {
+                            addressTextarea.value = formattedAddress;
+                            console.log('✅ Address auto-filled:', formattedAddress);
+                        }
+                        
+                        showPostalCodeToast('success', `Kode pos: ${postalCode}`);
+                    } else {
+                        console.warn('⚠️ No zip_code field in result:', Object.keys(firstResult));
+                        showPostalCodeToast('info', 'Silakan isi kode pos manual');
+                    }
+                } else {
+                    console.warn('⚠️ No results found');
+                    showPostalCodeToast('info', 'Lokasi tidak ditemukan, silakan isi kode pos manual');
+                }
+            } catch (err) {
+                console.error('❌ Error fetching postal code:', err);
+                showPostalCodeToast('error', 'Error mengambil kode pos');
+            }
+        };
+
+        // Helper function to show toast notification
+        const showPostalCodeToast = (icon, title) => {
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: icon,
+                    title: title,
+                    showConfirmButton: false,
+                    showCloseButton: true,
+                    closeButtonAriaLabel: 'Tutup notifikasi',
+                    timer: 2500,
+                    timerProgressBar: true
+                });
+            } else {
+                console.log(`[${icon.toUpperCase()}] ${title}`);
+            }
+        };
+
+        // --- EDIT MODE AUTO-LOADER ---
+        {% if edit_address %}
+        (async function() {
+            const savedProv = "{{ edit_address.province|safe }}";
+            const savedCity = "{{ edit_address.city|safe }}";
+            const savedDist = "{{ edit_address.sub_district|safe }}";
+            const savedVill = "{{ edit_address.village|safe }}";
+
+            // 1. Select Province
+            for (let opt of provinceSelect.options) {
+                if (opt.dataset.name === savedProv || opt.textContent === savedProv) {
+                    opt.selected = true;
+                    provinceNameInput.value = savedProv;
+                    // 2. Load Cities
+                    await loadCities(opt.value, savedCity);
+                    // 3. Load Districts
+                    if (citySelect.value) {
+                        cityNameInput.value = savedCity;
+                        await loadDistricts(citySelect.value, savedDist);
+                    }
+                    // 4. Load Villages
+                    if (districtSelect.value) {
+                        districtNameInput.value = savedDist;
+                        await loadVillages(districtSelect.value, savedDist, savedVill);
+                    }
+                    // 5. Trigger village change for postcodes
+                    if (villageSelect.value) {
+                        triggerChange(villageSelect);
+                    }
+                    break;
+                }
+            }
+        })();
+        {% endif %}
+    });
+</script>
+{% endblock %}
+
+

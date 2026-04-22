@@ -1,0 +1,11 @@
+<nav aria-label="Breadcrumb">
+  <ol class="flex flex-wrap items-center gap-2 text-sm text-slate-500">
+    <a href="{% url 'landing_app:home' %}" class="hover:text-blue-600 transition">Beranda</a>
+    {% if parent_url %}
+      <span class="text-slate-300">/</span>
+      <a href="{{ parent_url }}" class="hover:text-blue-600 transition">{{ parent_label }}</a>
+    {% endif %}
+    <span class="text-slate-300">/</span>
+    <span class="font-semibold text-slate-700">{{ current_label }}</span>
+  </ol>
+</nav>

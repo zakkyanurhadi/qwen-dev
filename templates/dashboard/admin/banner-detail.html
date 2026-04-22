@@ -1,0 +1,30 @@
+{% extends 'layouts/base/dashboard_base.html' %}
+{% load static %}
+{% block title %}Hapus Konten - Kopmas Shop{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-5 rounded-[20px] bg-white p-5 max-w-3xl">
+  <div>
+    <h2 class="font-bold text-xl text-red-600">Hapus Konten</h2>
+    <p class="text-sm text-custom-grey">Aksi ini akan menghapus banner dari rotasi homepage.</p>
+  </div>
+
+  <div class="rounded-2xl border border-custom-stroke p-4 flex flex-col gap-4">
+    {% if object.image %}
+    <img src="{{ object.image.url }}" alt="{{ object.title|default:'Banner' }}" class="w-full max-h-64 rounded-2xl object-cover" />
+    {% endif %}
+    <div class="grid gap-2 text-sm">
+      <p><span class="font-semibold">Judul:</span> {{ object.title|default:'-' }}</p>
+      <p><span class="font-semibold">Link:</span> {{ object.link|default:'-' }}</p>
+      <p><span class="font-semibold">Order:</span> {{ object.order }}</p>
+      <p><span class="font-semibold">Status:</span> {% if object.is_active %}Aktif{% else %}Nonaktif{% endif %}</p>
+    </div>
+  </div>
+
+  <form method="post" class="flex items-center gap-3">
+    {% csrf_token %}
+    <a href="{% url 'panel_admin:content_list' %}" class="h-11 inline-flex items-center rounded-full border border-custom-stroke px-6 font-semibold text-custom-grey hover:bg-gray-50 transition-300">Batal</a>
+    <button type="submit" class="h-11 rounded-full bg-red-600 px-6 font-semibold text-white hover:ring-2 ring-red-500 transition-300">Hapus Konten</button>
+  </form>
+</div>
+{% endblock %}

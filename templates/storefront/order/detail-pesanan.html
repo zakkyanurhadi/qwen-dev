@@ -1,0 +1,231 @@
+{% extends 'storefront/layouts/base.html' %}
+{% load humanize %}
+{% block body_class %}account-page{% endblock %}
+{% block title %}Detail Pesanan #{{ order.order_number }} - Kopmas Shop{% endblock %}
+{% block extra_css %}
+<style>
+  :root {
+      --blue: #2065fc;
+      --orange: #ff8a3d;
+      --red: #dc2626;
+      --red-l: #fef2f2;
+      --ink: #0f172a;
+      --ink3: #334155;
+      --muted: #64748b;
+      --surface3: #dbe2ea;
+      --rlg: 16px;
+      --sh-sm: 0 10px 24px rgba(15, 23, 42, 0.07);
+  }
+
+    .pg { padding: 0; }
+
+    .pf-card {
+        background: #fff;
+        border: 1.5px solid var(--surface3);
+        border-radius: var(--rlg);
+        box-shadow: var(--sh-sm);
+    }
+
+    .history-track {
+        position: relative;
+        padding-left: 22px;
+    }
+
+    .history-track::before {
+        content: '';
+        position: absolute;
+        left: 8px;
+        top: 12px;
+        bottom: 12px;
+        width: 2px;
+        background: #22c55e;
+        opacity: 0.55;
+    }
+
+    .history-step {
+        position: relative;
+        padding-bottom: 16px;
+    }
+
+    .history-step:last-child {
+        padding-bottom: 0;
+    }
+
+    .history-dot {
+        position: absolute;
+        left: -22px;
+        top: 6px;
+        width: 12px;
+        height: 12px;
+        border-radius: 999px;
+        background: #16a34a;
+        box-shadow: 0 0 0 6px #dcfce7;
+    }
+
+    .history-dot.pending {
+        background: #94a3b8;
+        box-shadow: 0 0 0 6px #e2e8f0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% url 'landing_app:order_history' as order_history_url %}
+{% url 'landing_app:order_detail' order_number=order.order_number as order_detail_url %}
+<section class="pg active account-shell" data-account-shell>
+    <div class="px-55 py-6">
+
+        <div class="acc-head flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div>
+                <div class="acc-head-title">Detail Pesanan</div>
+                <nav class="acc-head-sub">
+                    <a href="{% url 'landing_app:order_history' %}" class="hover:text-blue-600">Pesanan</a>
+                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                    <span class="text-slate-900">Detail Pesanan</span>
+                </nav>
+            </div>
+
+
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-12">
+            <div class="lg:col-span-3 lg:sticky lg:top-24 self-start" data-account-sidebar>
+                {% include 'storefront/layouts/komponen/_account_sidebar.html' with active_menu='orders' show_order_detail_link=True order_detail_url=order_detail_url %}
+            </div>
+
+            <div class="lg:col-span-9 min-w-0" id="ajax-main-content" data-account-content>
+                
+            <div class="flex items-start justify-between mb-8">
+            <div class="min-w-0">
+                <p class="text-[13px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                    Order
+                </p>
+                <p class="text-[13px] font-bold text-slate-400 uppercase tracking-wider break-all sm:break-normal">
+                    #{{ order.order_number }}
+                </p>
+            </div>
+
+            <div class="flex flex-col gap-1.5 sm:items-end">
+                <p class="text-[13px] font-semibold text-slate-400">
+                    {{ order.created_at|date:"d M Y, H:i" }}
+                </p>
+                <span class="inline-flex w-fit items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-[12px] font-bold text-blue-600">
+                    <span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span>
+                    {% if order.status == 'pending' %}Menunggu Konfirmasi
+                    {% elif order.status == 'processing' %}Diproses
+                    {% elif order.status == 'delivered' or order.status == 'completed' %}Selesai
+                    {% elif order.status == 'cancelled' %}Dibatalkan
+            {% else %}{{ order.get_status_display }}{% endif %}
+        </span>
+    </div>
+</div>
+
+                <!-- Custom 3:2 Grid Layout Requested -->
+                <div class="grid grid-cols-1 gap-6 lg:grid-cols-5">
+                    <div class="col-span-1 space-y-6 lg:col-span-3">
+                        <!-- Detail Produk Card -->
+                        <div class="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm">
+                            
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+                                <h2 class="text-[17px] font-bold text-slate-900">Detail Pesanan</h2>
+                                <span class="hidden text-[13px] font-medium text-slate-400 md:block">{{ order.order_number }}</span>
+                            </div>
+                            
+                            <div class="space-y-5">
+                                {% for item in order.items.all %}
+                                <div class="flex gap-4">
+                                    <div class="h-20 w-20 shrink-0 overflow-hidden rounded-[16px] border border-slate-100 bg-slate-50">
+                                        {% if item.product_image %}
+                                            <img src="{{ item.product_image.url }}" alt="{{ item.product_name }}" class="h-full w-full object-cover">
+                                        {% else %}
+                                            <div class="flex h-full w-full items-center justify-center bg-blue-50 text-blue-300">
+                                                <i class="fas fa-tshirt text-2xl"></i>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="flex flex-1 flex-col">
+                                        <h3 class="text-[15px] font-bold text-slate-900 leading-tight">{{ item.product_name }}</h3>
+                                        <p class="mt-1 text-[13px] text-slate-500">Ukuran: L | Warna: Merah</p> <!-- Mockup as requested -->
+                                        <div class="mt-2 flex items-center justify-between">
+                                            <p class="text-[15px] font-bold text-slate-900">{{ item.quantity }} x Rp {{ item.price|intcomma }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mt-8 border-t border-slate-100 pt-6 space-y-3">
+                                <div class="flex justify-between text-[14px] text-slate-500">
+                                    <span>Subtotal</span>
+                                    <span>Rp {{ order.subtotal|intcomma }}</span>
+                                </div>
+                                <div class="flex justify-between text-[14px] text-slate-500">
+                                    <span>Ongkir</span>
+                                    <span>Rp {{ order.shipping_cost|intcomma }}</span>
+                                </div>
+                                <div class="flex justify-between items-center border-t border-slate-100 pt-4 mt-2">
+                                    <span class="text-[17px] font-bold text-slate-900">Total</span>
+                                    <span class="text-[20px] font-black text-blue-600">Rp {{ order.total|intcomma }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Additional Review if Delivered -->
+                        {% if order.status == 'delivered' %}
+                        <div class="rounded-2xl bg-blue-50/50 border border-blue-100 p-4 flex items-center justify-between">
+                            <p class="text-[14px] font-medium text-blue-800">Bagaimana pesanan Anda? Beri ulasan sekarang.</p>
+                            <button class="bg-blue-600 text-white px-4 py-2 rounded-xl text-[13px] font-bold hover:bg-blue-700 transition">Beri Ulasan</button>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-span-1 space-y-6 lg:col-span-2 lg:col-start-4 lg:row-span-4">
+                       
+
+                        <!-- Informasi Pengiriman Card -->
+                        <div class="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm">
+                            <h2 class="text-[16px] font-bold text-slate-900 border-b border-slate-50 pb-4 mb-4">Informasi Pengiriman</h2>
+                            <div class="space-y-4 text-[13px]">
+                                <div class="flex gap-4">
+                                    <span class="w-24 text-slate-500 shrink-0">Nama Penerima</span>
+                                    <span class="font-bold text-slate-900">: {{ order.recipient_name }}</span>
+                                </div>
+                                <div class="flex gap-4">
+                                    <span class="w-24 text-slate-500 shrink-0">No. Telepon</span>
+                                    <span class="font-bold text-slate-900">: {{ order.recipient_phone }}</span>
+                                </div>
+                                <div class="flex gap-4">
+                                    <span class="w-24 text-slate-500 shrink-0">Alamat</span>
+                                    <span class="font-medium text-slate-600 leading-relaxed">: {{ order.shipping_address }}, {{ order.shipping_city }}, {{ order.shipping_province }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Timeline Riwayat Pengiriman -->
+                        <div class="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm">
+                            <div class="mb-4 flex items-start justify-between gap-2">
+                                <h2 class="text-[15px] font-bold text-slate-900">Riwayat Pengiriman</h2>
+                                <p class="text-[13px] font-bold text-slate-900 text-right">
+                                    {% if order.courier %}{{ order.courier|upper }}{% else %}KURIR{% endif %}
+                                    {% if order.tracking_number %} . {{ order.tracking_number }}{% endif %}
+                                </p>
+                            </div>
+
+                            <div class="history-track">
+                                {% for step in status_history %}
+                                <div class="history-step">
+                                    <span class="history-dot {% if not step.is_done %}pending{% endif %}"></span>
+                                    <h4 class="text-[15px] font-black {% if step.is_done %}text-emerald-600{% else %}text-slate-500{% endif %}">{{ step.title }}</h4>
+                                    <p class="mt-1 text-[13px] font-medium text-slate-700">{{ step.description }}</p>
+                                    <p class="mt-1.5 text-[15px] font-black text-slate-900">{{ step.time|date:"D, d M Y" }} · {{ step.time|date:"H:i" }}</p>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

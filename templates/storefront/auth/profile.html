@@ -1,7 +1,7 @@
 {% extends 'storefront/layouts/base.html' %}
 {% load static %}
 
-{% block body_class %}account-page{% endblock %}
+{% block body_class %}account-page mobile-account-page show-bottom-nav{% endblock %}
 
 {% block title %}Profil Saya - Kopmas Shop{% endblock %}
 
@@ -43,6 +43,13 @@
 
 {% block content %}
 <section class="pg active account-shell" id="pg-profile" data-account-shell>
+    <!-- Custom Mobile Header (Visible only on mobile) -->
+    <header class="custom-mobile-header md:hidden bg-white border-b border-gray-200 -mx-4 px-4 mb-4">
+        <div class="flex items-center gap-3 py-3">
+            <h1 class="text-lg font-bold text-gray-900">Profil Saya</h1>
+        </div>
+    </header>
+
     <div class="px-55 py-6">
         {% include 'storefront/layouts/komponen/_account_page_header.html' with title='Profil Saya' subtitle='Kelola informasi akun dan keamanan' %}
         <div class="grid gap-6 lg:grid-cols-12">

@@ -261,37 +261,52 @@
 
                     <div>
                         <div class="oh-item-name">{{ item.product_name }}</div>
-                        <div class="oh-item-meta">{{ item.quantity }} x Rp {{ item.price|intcomma }}</div>
+                        <div class="oh-item-meta">{{ item.quantity }} x Rp {{ item.price|floatformat:0|intcomma }}</div>
                     </div>
 
-                    <div class="oh-item-total">Rp {{ item.total|intcomma }}</div>
+                    <div class="oh-item-total">Rp {{ item.total|floatformat:0|intcomma }}</div>
                 </div>
                 {% endfor %}
             </div>
 
             <div class="oh-foot">
-                <div class="oh-total">Total:<strong>Rp {{ order.total|intcomma }}</strong></div>
+                <div class="oh-total">Total:<strong>Rp {{ order.total|floatformat:0|intcomma }}</strong></div>
                 <a href="{% url 'landing_app:order_detail' order_number=order.order_number %}" class="btn bg bsm">Detail Pesanan</a>
             </div>
         </article>
         {% endfor %}
 
         {% if is_paginated %}
-        <div class="oh-pagination">
+        <div class="flex justify-center items-center gap-2 pt-6 pb-4">
             {% if page_obj.has_previous %}
-            <a href="?page={{ page_obj.previous_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}">Prev</a>
+            <a href="?page={{ page_obj.previous_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}"
+               class="w-10 h-10 flex items-center justify-center rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-blue-600 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </a>
             {% endif %}
 
-            {% for num in page_obj.paginator.page_range %}
-            {% if page_obj.number == num %}
-            <span>{{ num }}</span>
-            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-            <a href="?page={{ num }}{% if current_status %}&status={{ current_status }}{% endif %}">{{ num }}</a>
-            {% endif %}
+            {% for p in page_obj.paginator.page_range %}
+                {% if p >= page_obj.number|add:'-1' and p <= page_obj.number|add:'1' %}
+                    {% if p == page_obj.number %}
+                    <span class="px-4 py-2 bg-blue-600 text-white rounded-full text-[13px] font-bold min-w-[48px] text-center">{{ p }}</span>
+                    {% else %}
+                    <a href="?page={{ p }}{% if current_status %}&status={{ current_status }}{% endif %}"
+                       class="w-10 h-10 flex items-center justify-center rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-blue-600 transition-colors text-[13px] font-semibold">
+                        {{ p }}
+                    </a>
+                    {% endif %}
+                {% endif %}
             {% endfor %}
 
             {% if page_obj.has_next %}
-            <a href="?page={{ page_obj.next_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}">Next</a>
+            <a href="?page={{ page_obj.next_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}"
+               class="w-10 h-10 flex items-center justify-center rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-blue-600 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+            </a>
             {% endif %}
         </div>
         {% endif %}

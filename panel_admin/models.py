@@ -700,7 +700,12 @@ class ProductVariation(models.Model):
     price = models.PositiveIntegerField(
         blank=True,
         null=True,
-        # Kosong = gunakan harga dari Product.price
+        # null = gunakan harga produk utama
+        # set = harga varian (sudah termasuk tambahan)
+    )
+    is_default = models.BooleanField(
+        default=False,
+        help_text="True jika varian ini yang pertama/diselect default"
     )
 
     class Meta:

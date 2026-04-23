@@ -1,0 +1,12 @@
+{% load static %}
+{% block mobile_header_styles %}
+<style>
+@media (max-width: 767px) {
+  /* Hide desktop header elements on mobile account pages */
+  .desktop-header-nav,
+  .desktop-header-search {
+    display: none !important;
+  }
+}
+</style>
+{% endblock %}

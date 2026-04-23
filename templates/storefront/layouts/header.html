@@ -184,7 +184,7 @@
   }
 </style>
 
-<header id="navbar-wrapper" class="fixed left-0 right-0 top-0 z-40 w-full border-b-2 border-slate-300/40 bg-white/90 py-2.5 backdrop-blur-sm md:border-b-[3px] lg:border-b-4 lg:py-3.5">
+<header id="navbar-wrapper" class="fixed left-0 right-0 top-0 z-40 w-full border-b-2 border-slate-300/40 bg-white/90 py-2.5 backdrop-blur-sm md:border-b-[3px] lg:border-b-4 lg:py-3.5 mobile-account-hidden">
   <div class="w-full max-w-none px-55">
     <div class="navbar-main flex w-full items-center justify-between gap-2 lg:gap-3">
       <a href="{% url 'landing_app:home' %}" class="{% if hide_header_search %}flex{% else %}hidden md:flex{% endif %} shrink-0 items-center">
@@ -296,7 +296,7 @@
   }
 </style>
 
-<div data-mobile-bottom-nav-wrapper class="fixed inset-x-0 bottom-0 z-[70] px-4 pb-4 md:hidden" style="background: linear-gradient(to top, rgba(248, 250, 252, 0.94), rgba(248, 250, 252, 0) 100%);">
+<div data-mobile-bottom-nav-wrapper class="fixed inset-x-0 bottom-0 z-[70] px-4 pb-4 md:hidden mobile-account-hidden" style="background: linear-gradient(to top, rgba(248, 250, 252, 0.94), rgba(248, 250, 252, 0) 100%);">
   <nav data-mobile-bottom-nav class="mx-auto grid max-w-sm grid-cols-4 items-center justify-items-center rounded-3xl border border-slate-100 bg-white/95 p-1.5 shadow-[0_-8px_32px_rgba(15,23,42,0.12)] backdrop-blur-md">
     
     <a href="{{ home_url }}" class="group flex h-14 w-full flex-col items-center justify-center gap-1 rounded-2xl transition-all duration-300 {% if request.path == home_url %}text-blue-600 bg-blue-50/50{% else %}text-slate-400 hover:bg-slate-50{% endif %}">

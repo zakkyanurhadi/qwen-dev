@@ -3,9 +3,10 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import get_object_or_404
 from panel_admin.models import Order
 
+from .mobile_utils import get_template_for_device
+
 
 class OrderDetailView(LoginRequiredMixin, DetailView):
-    template_name = 'storefront/order/detail-pesanan.html'
     context_object_name = 'order'
     slug_url_kwarg = 'order_number'
     slug_field = 'order_number'
@@ -90,3 +91,10 @@ class OrderDetailView(LoginRequiredMixin, DetailView):
         order = context['order']
         context['status_history'] = self._build_status_history(order)
         return context
+
+    def get_template_names(self):
+        return [get_template_for_device(
+            self.request,
+            mobile_template='storefront/mobile/pesanan-detail-mobile.html',
+            desktop_template='storefront/order/detail-pesanan.html'
+        )]

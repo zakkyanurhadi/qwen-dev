@@ -125,8 +125,12 @@ urlpatterns = [
     ),
     # Profile
     path("profile/", profile_views.ProfileView.as_view(), name="profile"),
+    path("profile/edit/", profile_views.EditProfileView.as_view(), name="edit_profile"),
     path("notifications/", notification_views.NotificationListView.as_view(), name="notifications"),
     path("addresses/", address_views.AddressView.as_view(), name="addresses"),
+    path("addresses/add/", address_views.AddEditAddressView.as_view(), name="add_address"),
+    path("addresses/<int:address_id>/edit/", address_views.AddEditAddressView.as_view(), name="edit_address"),
+
     # Checkout Address with API
     path(
         "checkout/address/new/",

@@ -140,6 +140,7 @@ class FrontendProductDetailView(TemplateView):
         ).prefetch_related(
             "seller__addresses",
             "images",
+            "variations",
             Prefetch(
                 "product_reviews",
                 queryset=ProductReview.objects.select_related("transaction__buyer").prefetch_related("images"),

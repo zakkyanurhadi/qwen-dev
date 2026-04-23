@@ -1,0 +1,16 @@
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+    {% if user.avatar %}
+    <img src="{{ user.avatar.url }}" alt="{{ user.username }}" class="mx-auto mb-3 block h-[88px] w-[88px] rounded-full border-2 border-slate-200 object-cover">
+    {% else %}
+    <div class="mx-auto mb-3 flex h-[88px] w-[88px] items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-orange-400 text-3xl text-white">👤</div>
+    {% endif %}
+
+    <div class="text-center text-[17px] font-bold text-slate-900">{{ user.get_full_name|default:user.username }}</div>
+    <div class="mt-1 text-center text-[14px] text-slate-500">{{ user.get_role_display }}</div>
+
+    <!-- Edit Profile Button -->
+    <a href="{% url 'landing_app:edit_profile' %}" class="mt-4 flex items-center justify-center gap-2 py-2.5 bg-blue-600 text-white text-[14px] font-bold rounded-xl hover:bg-blue-700 transition-colors">
+        <i class="fa-regular fa-pen-to-square"></i>
+        <span>Edit Profil</span>
+    </a>
+</div>

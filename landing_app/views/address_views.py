@@ -2,7 +2,10 @@ from django.views.generic import View
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib import messages
+from django.http import JsonResponse
 from panel_admin.models import Address
+
+from .mobile_utils import get_template_for_device
 
 
 def _optional_location_value(post_data, *keys):
@@ -99,9 +102,8 @@ class FrontendCheckoutAddressView(LoginRequiredMixin, View):
         return redirect("landing_app:checkout")
 
 class AddressView(LoginRequiredMixin, View):
-    template_name = 'storefront/auth/address.html'
     login_url = '/auth/login/'
-    
+
     def get(self, request, *args, **kwargs):
         # Fallback data if API fails
         fallback_provinces = [
@@ -149,7 +151,12 @@ class AddressView(LoginRequiredMixin, View):
             'edit_address': edit_address,
             'provinces': provinces,
         }
-        return render(request, self.template_name, context)
+        template_name = get_template_for_device(
+            request,
+            mobile_template='storefront/mobile/alamat-mobile.html',
+            desktop_template='storefront/auth/address.html'
+        )
+        return render(request, template_name, context)
     
     def post(self, request, *args, **kwargs):
         action = request.POST.get('action')
@@ -175,7 +182,7 @@ class AddressView(LoginRequiredMixin, View):
         elif action == 'edit':
             address_id = request.POST.get('address_id')
             address = get_object_or_404(Address, id=address_id, user=request.user)
-            
+
             address.label = request.POST.get('label', 'Rumah')
             address.recipient_name = request.POST.get('recipient_name')
             address.recipient_phone = request.POST.get('recipient_phone')
@@ -189,9 +196,9 @@ class AddressView(LoginRequiredMixin, View):
             address.postal_code = request.POST.get('postal_code')
             address.is_default = request.POST.get('is_default') == 'on'
             address.save()
-            
+
             messages.success(request, 'Alamat berhasil diperbarui.')
-        
+
         elif action == 'delete':
             address_id = request.POST.get('address_id')
             address = get_object_or_404(Address, id=address_id, user=request.user)
@@ -205,4 +212,101 @@ class AddressView(LoginRequiredMixin, View):
             address.save()
             messages.success(request, 'Alamat utama berhasil diubah.')
         
+        return redirect('landing_app:addresses')
+
+
+class AddEditAddressView(LoginRequiredMixin, View):
+    """Separate view for add/edit address page (mobile/desktop)"""
+    login_url = '/auth/login/'
+
+    def get(self, request, *args, **kwargs):
+        fallback_provinces = [
+            {'id': '11', 'name': 'ACEH'}, {'id': '12', 'name': 'SUMATERA UTARA'},
+            {'id': '13', 'name': 'SUMATERA BARAT'}, {'id': '14', 'name': 'RIAU'},
+            {'id': '15', 'name': 'JAMBI'}, {'id': '16', 'name': 'SUMATERA SELATAN'},
+            {'id': '17', 'name': 'BENGKULU'}, {'id': '18', 'name': 'LAMPUNG'},
+            {'id': '21', 'name': 'KEPULAUAN RIAU'}, {'id': '31', 'name': 'DKI JAKARTA'},
+            {'id': '32', 'name': 'JAWA BARAT'}, {'id': '33', 'name': 'JAWA TENGAH'},
+            {'id': '34', 'name': 'DI YOGYAKARTA'}, {'id': '35', 'name': 'JAWA TIMUR'},
+            {'id': '36', 'name': 'BANTEN'}, {'id': '51', 'name': 'BALI'},
+            {'id': '52', 'name': 'NUSA TENGGARA BARAT'}, {'id': '53', 'name': 'NUSA TENGGARA TIMUR'},
+            {'id': '61', 'name': 'KALIMANTAN BARAT'}, {'id': '62', 'name': 'KALIMANTAN TENGAH'},
+            {'id': '63', 'name': 'KALIMANTAN SELATAN'}, {'id': '64', 'name': 'KALIMANTAN TIMUR'},
+            {'id': '65', 'name': 'KALIMANTAN UTARA'}, {'id': '71', 'name': 'SULAWESI UTARA'},
+            {'id': '72', 'name': 'SULAWESI TENGAH'}, {'id': '73', 'name': 'SULAWESI SELATAN'},
+            {'id': '74', 'name': 'SULAWESI TENGGARA'}, {'id': '75', 'name': 'GORONTALO'},
+            {'id': '76', 'name': 'SULAWESI BARAT'}, {'id': '81', 'name': 'MALUKU'},
+            {'id': '82', 'name': 'MALUKU UTARA'}, {'id': '91', 'name': 'PAPUA BARAT'},
+            {'id': '94', 'name': 'PAPUA'}
+        ]
+
+        provinces = []
+        try:
+            url = f"{get_emsifa_api_base_url()}/provinces.json"
+            response = requests.get(url, timeout=5)
+            if response.status_code == 200:
+                provinces = response.json()
+            else:
+                provinces = fallback_provinces
+        except Exception:
+            provinces = fallback_provinces
+
+        edit_address = None
+        edit_id = kwargs.get('address_id')
+        if edit_id:
+            edit_address = get_object_or_404(Address, id=edit_id, user=request.user)
+
+        context = {
+            'provinces': provinces,
+            'edit_address': edit_address,
+        }
+
+        template_name = get_template_for_device(
+            request,
+            mobile_template='storefront/mobile/add-address-mobile.html',
+            desktop_template='storefront/auth/address.html'
+        )
+        return render(request, template_name, context)
+
+    def post(self, request, *args, **kwargs):
+        action = request.POST.get('action')
+        sub_district = _optional_location_value(request.POST, 'sub_district', 'district')
+        village = _optional_location_value(request.POST, 'village')
+
+        if action == 'add':
+            Address.objects.create(
+                user=request.user,
+                label=request.POST.get('label', 'Rumah'),
+                recipient_name=request.POST.get('recipient_name'),
+                recipient_phone=request.POST.get('recipient_phone'),
+                address=request.POST.get('address'),
+                city=request.POST.get('city'),
+                province=request.POST.get('province'),
+                sub_district=sub_district or '',
+                village=village or '',
+                postal_code=request.POST.get('postal_code'),
+                is_default=request.POST.get('is_default') == 'on'
+            )
+            messages.success(request, 'Alamat berhasil ditambahkan.')
+
+        elif action == 'edit':
+            address_id = request.POST.get('address_id')
+            address = get_object_or_404(Address, id=address_id, user=request.user)
+
+            address.label = request.POST.get('label', 'Rumah')
+            address.recipient_name = request.POST.get('recipient_name')
+            address.recipient_phone = request.POST.get('recipient_phone')
+            address.address = request.POST.get('address')
+            address.city = request.POST.get('city')
+            address.province = request.POST.get('province')
+            if sub_district is not None:
+                address.sub_district = sub_district
+            if village is not None:
+                address.village = village
+            address.postal_code = request.POST.get('postal_code')
+            address.is_default = request.POST.get('is_default') == 'on'
+            address.save()
+
+            messages.success(request, 'Alamat berhasil diperbarui.')
+
         return redirect('landing_app:addresses')

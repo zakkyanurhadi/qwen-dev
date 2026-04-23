@@ -1,6 +1,6 @@
 {% extends 'storefront/layouts/base.html' %}
 {% load humanize %}
-{% block body_class %}account-page{% endblock %}
+{% block body_class %}account-page mobile-account-page show-bottom-nav{% endblock %}
 {% block title %}Riwayat Pesanan - Kopmas Shop{% endblock %}
 {% block extra_css %}
 <style>
@@ -18,7 +18,9 @@
         --sh-sm: 0 10px 24px rgba(15, 23, 42, 0.07);
     }
 
-    .pg { padding: 0; }
+    .pg {
+        padding: 0;
+    }
 
     .oh-shell {
         width: 100%;
@@ -188,6 +190,7 @@
         color: var(--red);
         border-color: rgba(239, 68, 68, .25);
     }
+
     .oh-wrap {
         display: flex;
         flex-direction: column;
@@ -414,150 +417,177 @@
 
 {% block content %}
 <section class="pg active account-shell" id="pg-order-history" data-account-shell>
+    <!-- Custom Mobile Header (Visible only on mobile) -->
+    <header class="custom-mobile-header md:hidden bg-white border-b border-gray-200 -mx-4 px-4 mb-4">
+        <div class="flex items-center gap-3 py-3">
+            <h1 class="text-lg font-bold text-gray-900">Daftar Pesanan</h1>
+        </div>
+    </header>
+
     <div class="px-55 py-6">
-    {% include 'storefront/layouts/komponen/_account_page_header.html' with title='Daftar Pesanan' subtitle='Pantau status dan detail belanja kamu' %}
-    <div class="grid gap-6 lg:grid-cols-12">
-        <div class="lg:col-span-3 lg:sticky lg:top-24 self-start" data-account-sidebar>
-            {% include 'storefront/layouts/komponen/_account_sidebar.html' with active_menu='orders' %}
-        </div>
-
-        <div class="lg:col-span-9 oh-wrap flex flex-col gap-4 min-w-0" data-account-content>
-        <div class="oh-tabs">
-            {% for status, label in status_tabs %}
-            <a class="oh-tab {% if current_status == status %}active{% endif %}" href="{% if status %}?status={{ status }}{% else %}{% url 'landing_app:order_history' %}{% endif %}">{{ label }}</a>
-            {% endfor %}
-        </div>
-
-        {% if orders %}
-        {% for order in orders %}
-        <article class="oh-card">
-            <div class="oh-head">
-                <div>
-                    <div style="font-size:12px;color:var(--muted);">No. Pesanan</div>
-                    <div class="oh-order-number">{{ order.order_number }}</div>
-                </div>
-                <div>
-                    <div class="oh-badge {{ order.status }}">
-                        {% if order.status == 'pending' or order.status == 'confirmed' %}
-                            Menunggu Konfirmasi
-                        {% elif order.status == 'processing' or order.status == 'shipped' %}
-                            Diproses
-                        {% elif order.status == 'delivered' or order.status == 'refunded' %}
-                            Selesai
-                        {% elif order.status == 'cancelled' %}
-                            Dibatalkan
-                        {% else %}
-                            {{ order.get_status_display }}
-                        {% endif %}
-                    </div>
-                    <div class="oh-date">{{ order.created_at|date:"d M Y, H:i" }}</div>
-                </div>
+        {% include 'storefront/layouts/komponen/_account_page_header.html' with title='Daftar Pesanan' subtitle='Pantau status dan detail belanja kamu' %}
+        <div class="grid gap-6 lg:grid-cols-12">
+            <div class="lg:col-span-3 lg:sticky lg:top-24 self-start" data-account-sidebar>
+                {% include 'storefront/layouts/komponen/_account_sidebar.html' with active_menu='orders' %}
             </div>
 
-            <div class="oh-body">
-                {% for item in order.items.all %}
-                <div class="oh-item">
-                    {% if item.product_image %}
-                    <img src="{{ item.product_image.url }}" alt="{{ item.product_name }}">
-                    {% else %}
-                    <img src="https://via.placeholder.com/80x80?text=No+Image" alt="{{ item.product_name }}">
-                    {% endif %}
+            <div class="lg:col-span-9 oh-wrap flex flex-col gap-4 min-w-0" data-account-content>
+                <div class="oh-tabs">
+                    {% for status, label in status_tabs %}
+                    <a class="oh-tab {% if current_status == status %}active{% endif %}"
+                        href="{% if status %}?status={{ status }}{% else %}{% url 'landing_app:order_history' %}{% endif %}">{{ label }}</a>
+                    {% endfor %}
+                </div>
 
-                    <div>
-                        <div class="oh-item-name">{{ item.product_name }}</div>
-                        <div class="oh-item-meta">{{ item.quantity }} x Rp {{ item.price|intcomma }}</div>
+                {% if orders %}
+                {% for order in orders %}
+                <article class="oh-card">
+                    <div class="oh-head">
+                        <div>
+                            <div style="font-size:12px;color:var(--muted);">No. Pesanan</div>
+                            <div class="oh-order-number">{{ order.order_number }}</div>
+                        </div>
+                        <div>
+                            <div class="oh-badge {{ order.status }}">
+                                {% if order.status == 'pending' or order.status == 'confirmed' %}
+                                Menunggu Konfirmasi
+                                {% elif order.status == 'processing' or order.status == 'shipped' %}
+                                Diproses
+                                {% elif order.status == 'delivered' or order.status == 'refunded' %}
+                                Selesai
+                                {% elif order.status == 'cancelled' %}
+                                Dibatalkan
+                                {% else %}
+                                {{ order.get_status_display }}
+                                {% endif %}
+                            </div>
+                            <div class="oh-date">{{ order.created_at|date:"d M Y, H:i" }}</div>
+                        </div>
                     </div>
 
-                    <div class="oh-item-total">Rp {{ item.total|intcomma }}</div>
-                </div>
+                    <div class="oh-body">
+                        {% for item in order.items.all %}
+                        <div class="oh-item">
+                            {% if item.product_image %}
+                            <img src="{{ item.product_image.url }}" alt="{{ item.product_name }}">
+                            {% else %}
+                            <img src="https://via.placeholder.com/80x80?text=No+Image" alt="{{ item.product_name }}">
+                            {% endif %}
+
+                            <div>
+                                <div class="oh-item-name">{{ item.product_name }}</div>
+                                <div class="oh-item-meta">{{ item.quantity }} x Rp {{ item.price|floatformat:0|intcomma }}</div>
+                            </div>
+
+                            <div class="oh-item-total">Rp {{ item.total|floatformat:0|intcomma }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="oh-foot">
+                        <div class="oh-total">Total:<strong>Rp {{ order.total|floatformat:0|intcomma }}</strong></div>
+                        <div class="flex flex-wrap items-center justify-end gap-2">
+                            {% if order.can_upload_proof %}
+                            <a href="{% url 'landing_app:payment' order_number=order.order_number %}"
+                                class="btn bp bsm">Upload Bukti</a>
+                            {% endif %}
+
+                            {% if order.can_cancel %}
+                            <form method="post" class="inline-flex js-cancel-order-form"
+                                data-order-number="{{ order.order_number }}">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="cancel_order">
+                                <input type="hidden" name="order_number" value="{{ order.order_number }}">
+                                <button type="submit" class="btn bred bsm">Batalkan Pesanan</button>
+                            </form>
+                            {% endif %}
+
+                            <a href="{% url 'landing_app:order_detail' order_number=order.order_number %}"
+                                class="btn bg bsm" data-ajax-nav>Detail Pesanan</a>
+                        </div>
+                    </div>
+                </article>
                 {% endfor %}
-            </div>
 
-            <div class="oh-foot">
-                <div class="oh-total">Total:<strong>Rp {{ order.total|intcomma }}</strong></div>
-                <div class="flex flex-wrap items-center justify-end gap-2">
-                    {% if order.can_upload_proof %}
-                    <a href="{% url 'landing_app:payment' order_number=order.order_number %}" class="btn bp bsm">Upload Bukti</a>
+                {% if is_paginated %}
+                <div class="flex justify-center items-center gap-2 pt-6 pb-4">
+                    {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}"
+                        class="w-10 h-10 flex items-center justify-center rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-blue-600 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </a>
                     {% endif %}
 
-                    {% if order.can_cancel %}
-                    <form method="post" class="inline-flex js-cancel-order-form" data-order-number="{{ order.order_number }}">
-                        {% csrf_token %}
-                        <input type="hidden" name="action" value="cancel_order">
-                        <input type="hidden" name="order_number" value="{{ order.order_number }}">
-                        <button type="submit" class="btn bred bsm">Batalkan Pesanan</button>
-                    </form>
-                    {% endif %}
+                    {% for p in page_obj.paginator.page_range %}
+                    {% if p >= page_obj.number|add:'-1' and p <= page_obj.number|add:'1' %} {% if p == page_obj.number %}
+                        <span
+                        class="px-4 py-2 bg-blue-600 text-white rounded-full text-[13px] font-bold min-w-[48px] text-center">
+                        {{ p }}</span>
+                        {% else %}
+                        <a href="?page={{ p }}{% if current_status %}&status={{ current_status }}{% endif %}"
+                            class="w-10 h-10 flex items-center justify-center rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-blue-600 transition-colors text-[13px] font-semibold">
+                            {{ p }}
+                        </a>
+                        {% endif %}
+                        {% endif %}
+                        {% endfor %}
 
-                    <a href="{% url 'landing_app:order_detail' order_number=order.order_number %}" class="btn bg bsm" data-ajax-nav>Detail Pesanan</a>
+                        {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}"
+                            class="w-10 h-10 flex items-center justify-center rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-blue-600 transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </a>
+                        {% endif %}
                 </div>
+                {% endif %}
+
+                {% else %}
+                <div class="oh-empty">
+                    <div style="font-size:20px;font-weight:800;color:var(--ink);">Belum Ada Pesanan</div>
+                    <p style="font-size:14px;color:var(--muted);margin:7px 0 14px;">Anda belum memiliki pesanan.</p>
+                    <a href="{% url 'landing_app:search' %}" class="btn bp">Mulai Belanja</a>
+                </div>
+                {% endif %}
             </div>
-        </article>
-        {% endfor %}
-
-        {% if is_paginated %}
-        <div class="oh-pagination">
-            {% if page_obj.has_previous %}
-            <a href="?page={{ page_obj.previous_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}">Prev</a>
-            {% endif %}
-
-            {% for num in page_obj.paginator.page_range %}
-            {% if page_obj.number == num %}
-            <span>{{ num }}</span>
-            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-            <a href="?page={{ num }}{% if current_status %}&status={{ current_status }}{% endif %}">{{ num }}</a>
-            {% endif %}
-            {% endfor %}
-
-            {% if page_obj.has_next %}
-            <a href="?page={{ page_obj.next_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}">Next</a>
-            {% endif %}
         </div>
-        {% endif %}
-
-        {% else %}
-        <div class="oh-empty">
-            <div style="font-size:20px;font-weight:800;color:var(--ink);">Belum Ada Pesanan</div>
-            <p style="font-size:14px;color:var(--muted);margin:7px 0 14px;">Anda belum memiliki pesanan.</p>
-            <a href="{% url 'landing_app:search' %}" class="btn bp">Mulai Belanja</a>
-        </div>
-        {% endif %}
-        </div>
-    </div>
     </div>
 </section>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    var cancelForms = document.querySelectorAll('.js-cancel-order-form');
-    cancelForms.forEach(function(form) {
-        form.addEventListener('submit', function(event) {
-            event.preventDefault();
+    document.addEventListener('DOMContentLoaded', function () {
+        var cancelForms = document.querySelectorAll('.js-cancel-order-form');
+        cancelForms.forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
 
-            var orderNumber = form.getAttribute('data-order-number') || '';
-            if (typeof Swal === 'undefined' || typeof Swal.fire !== 'function') {
-                form.submit();
-                return;
-            }
-
-            Swal.fire({
-                icon: 'warning',
-                title: 'Batalkan Pesanan?',
-                text: orderNumber ? ('Pesanan ' + orderNumber + ' akan dibatalkan.') : 'Pesanan ini akan dibatalkan.',
-                showCancelButton: true,
-                confirmButtonText: 'Ya, Batalkan',
-                cancelButtonText: 'Tidak',
-                confirmButtonColor: '#dc2626',
-                cancelButtonColor: '#64748b'
-            }).then(function(result) {
-                if (result.isConfirmed) {
+                var orderNumber = form.getAttribute('data-order-number') || '';
+                if (typeof Swal === 'undefined' || typeof Swal.fire !== 'function') {
                     form.submit();
+                    return;
                 }
+
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Batalkan Pesanan?',
+                    text: orderNumber ? ('Pesanan ' + orderNumber + ' akan dibatalkan.') : 'Pesanan ini akan dibatalkan.',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, Batalkan',
+                    cancelButtonText: 'Tidak',
+                    confirmButtonColor: '#dc2626',
+                    cancelButtonColor: '#64748b'
+                }).then(function (result) {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
             });
         });
     });
-});
 </script>
 {% endblock %}

@@ -1,0 +1,281 @@
+{% extends 'storefront/layouts/base.html' %}
+{% load static %}
+{% block title %}Edit Profil - Kopmas Shop{% endblock %}
+{% block body_class %}edit-profile-page mobile-account-page has-back-arrow{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'storefront/assetsfront/css/main.css' %}?v={% now 'U' %}">
+<link rel="stylesheet" href="{% static 'storefront/assetsfront/css/password-feedback.css' %}">
+<style>
+.mobile-page-container {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+  background: #f8fafc;
+  padding-bottom: 80px;
+}
+
+.page-content {
+  padding: 0 16px 16px 16px;
+}
+
+.pf-input {
+  width: 100%;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 14px;
+  outline: none;
+  background: #fff;
+  color: #0f172a;
+  font-family: 'Poppins', sans-serif;
+}
+
+.pf-input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.pf-input:disabled {
+  opacity: 0.6;
+  background: #f1f5f9;
+}
+
+.password-field-wrap {
+  position: relative;
+}
+
+.password-field-wrap .pf-input {
+  padding-right: 44px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0;
+}
+
+.password-toggle:hover {
+  color: #2563eb;
+}
+
+.password-toggle svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+}
+
+@media (min-width: 768px) {
+  .mobile-page-container {
+    max-width: 1024px;
+    margin: 0 auto;
+    padding: 24px;
+    padding-bottom: 24px;
+    background: #fff;
+  }
+  .page-content {
+    padding: 0;
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mobile-page-container page-slide-in">
+    <!-- Custom Mobile Header - Sticky -->
+    <header class="custom-mobile-header bg-white border-b border-gray-200">
+        <div class="flex items-center gap-3 px-4 py-3">
+            <a href="{% url 'landing_app:profile' %}" class="p-2 -ml-2 hover:bg-gray-100 rounded-full transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </a>
+            <h1 class="text-lg font-bold text-gray-900">Edit Profil</h1>
+        </div>
+    </header>
+
+    <!-- Profile Form -->
+    <div class="page-content">
+        {% if messages %}
+        {% for message in messages %}
+        <div class="mb-4 rounded-xl border p-3 text-[14px] font-semibold {% if message.tags == 'success' %}border-emerald-200 bg-emerald-50 text-emerald-700{% else %}border-red-200 bg-red-50 text-red-700{% endif %}">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data" class="space-y-4">
+            {% csrf_token %}
+
+            <!-- Profile Info Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+                <h3 class="text-[16px] font-bold text-slate-900 mb-4">Informasi Profil</h3>
+
+                <div class="space-y-4">
+                    <!-- Avatar Preview - Centered at top -->
+                    <div class="flex flex-col items-center mb-4">
+                        <div class="relative">
+                            <div class="w-28 h-28 rounded-full overflow-hidden border-4 border-blue-100 shadow-lg">
+                                {% if user.avatar %}
+                                    <img id="avatarPreview" src="{{ user.avatar.url }}" alt="Profile" class="w-full h-full object-cover">
+                                {% else %}
+                                    <div id="avatarPreview" class="w-full h-full bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center text-white text-4xl font-bold">
+                                        {{ user.username|slice:":1"|upper }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <!-- Edit Icon Button -->
+                            <label for="avatarInput" class="absolute bottom-1 right-1 w-9 h-9 bg-blue-600 hover:bg-blue-700 rounded-full flex items-center justify-center cursor-pointer shadow-md transition-transform hover:scale-105">
+                                <i class="fa-solid fa-pen text-white text-sm"></i>
+                            </label>
+                            <input type="file" id="avatarInput" name="avatar" class="hidden" accept="image/*" onchange="previewAvatar(this)">
+                        </div>
+                        <span class="text-xs text-slate-500 mt-2">Ketuk ikon untuk mengubah foto</span>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-[13px] font-bold text-slate-500">Username</label>
+                        <input type="text" class="pf-input" value="{{ user.username }}" disabled>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-[13px] font-bold text-slate-500">Email</label>
+                        <input type="email" name="email" class="pf-input" value="{{ user.email }}">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="flex flex-col gap-1.5">
+                            <label class="text-[13px] font-bold text-slate-500">Nama Depan</label>
+                            <input type="text" name="first_name" class="pf-input" value="{{ user.first_name }}">
+                        </div>
+
+                        <div class="flex flex-col gap-1.5">
+                            <label class="text-[13px] font-bold text-slate-500">Nama Belakang</label>
+                            <input type="text" name="last_name" class="pf-input" value="{{ user.last_name }}">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-[13px] font-bold text-slate-500">Nomor Telepon</label>
+                        <input type="tel" name="phone" class="pf-input" value="{{ user.phone|default:'' }}">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Store Info Card (if seller) -->
+            {% if user.is_seller_user %}
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+                <h3 class="text-[16px] font-bold text-slate-900 mb-4">Informasi Toko</h3>
+
+                <div class="space-y-4">
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-[13px] font-bold text-slate-500">Nama Toko</label>
+                        <input type="text" name="store_name" class="pf-input" value="{{ user.store_name|default:'' }}">
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-[13px] font-bold text-slate-500">Deskripsi Toko</label>
+                        <textarea name="store_description" class="pf-input" rows="3">{{ user.store_description|default:'' }}</textarea>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Password Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+                <h3 class="text-[16px] font-bold text-slate-900 mb-4">Ubah Password</h3>
+
+                <div class="space-y-4">
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-[13px] font-bold text-slate-500">Password Saat Ini</label>
+                        <div class="password-field-wrap">
+                            <input id="currentPassword" type="password" name="current_password" class="pf-input" autocomplete="current-password">
+                            <button class="password-toggle" type="button" onclick="eye('currentPassword', this)">
+                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M3 3L21 21" stroke-width="1.8" stroke-linecap="round"/>
+                                    <path d="M9.9 5.08A10.9 10.9 0 0 1 12 4.5C18.75 4.5 22.5 12 22.5 12a20.35 20.35 0 0 1-3.24 4.38" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M6.34 6.34A20.47 20.47 0 0 0 1.5 12S5.25 19.5 12 19.5a10.9 10.9 0 0 0 5.66-1.58" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M10.58 10.58A2 2 0 0 0 13.42 13.42" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-[13px] font-bold text-slate-500">Password Baru</label>
+                        <div class="password-field-wrap">
+                            <input id="newPassword" type="password" name="new_password" class="pf-input" autocomplete="new-password">
+                            <button class="password-toggle" type="button" onclick="eye('newPassword', this)">
+                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M3 3L21 21" stroke-width="1.8" stroke-linecap="round"/>
+                                    <path d="M9.9 5.08A10.9 10.9 0 0 1 12 4.5C18.75 4.5 22.5 12 22.5 12a20.35 20.35 0 0 1-3.24 4.38" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M6.34 6.34A20.47 20.47 0 0 0 1.5 12S5.25 19.5 12 19.5a10.9 10.9 0 0 0 5.66-1.58" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M10.58 10.58A2 2 0 0 0 13.42 13.42" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-[13px] font-bold text-slate-500">Konfirmasi Password Baru</label>
+                        <div class="password-field-wrap">
+                            <input id="confirmPassword" type="password" name="confirm_password" class="pf-input" autocomplete="new-password">
+                            <button class="password-toggle" type="button" onclick="eye('confirmPassword', this)">
+                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M3 3L21 21" stroke-width="1.8" stroke-linecap="round"/>
+                                    <path d="M9.9 5.08A10.9 10.9 0 0 1 12 4.5C18.75 4.5 22.5 12 22.5 12a20.35 20.35 0 0 1-3.24 4.38" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M6.34 6.34A20.47 20.47 0 0 0 1.5 12S5.25 19.5 12 19.5a10.9 10.9 0 0 0 5.66-1.58" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M10.58 10.58A2 2 0 0 0 13.42 13.42" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="w-full py-3.5 bg-blue-600 text-white text-[15px] font-bold rounded-xl hover:bg-blue-700 transition-colors">
+                Simpan Perubahan
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'storefront/assetsfront/js/password-feedback.js' %}"></script>
+<script>
+function eye(inputId, triggerButton) {
+    var input = document.getElementById(inputId);
+    if (!input) return;
+
+    var shouldShow = input.type === 'password';
+    input.type = shouldShow ? 'text' : 'password';
+
+    if (!triggerButton) return;
+
+    triggerButton.innerHTML = shouldShow
+        ? '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.5 12S5.25 4.5 12 4.5 22.5 12 22.5 12 18.75 19.5 12 19.5 1.5 12 1.5 12Z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke-width="1.8"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 3L21 21" stroke-width="1.8" stroke-linecap="round"/><path d="M9.9 5.08A10.9 10.9 0 0 1 12 4.5C18.75 4.5 22.5 12 22.5 12a20.35 20.35 0 0 1-3.24 4.38" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.34 6.34A20.47 20.47 0 0 0 1.5 12S5.25 19.5 12 19.5a10.9 10.9 0 0 0 5.66-1.58" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.58 10.58A2 2 0 0 0 13.42 13.42" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+
+function previewAvatar(input) {
+    if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            var preview = document.getElementById('avatarPreview');
+            preview.style.backgroundImage = 'url(' + e.target.result + ')';
+            preview.style.backgroundSize = 'cover';
+            preview.style.backgroundPosition = 'center';
+            preview.innerHTML = '';
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
+{% endblock %}

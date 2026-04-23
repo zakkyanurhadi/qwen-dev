@@ -128,23 +128,38 @@
         </div>
 
         {% if is_paginated %}
-          <nav class="flex flex-wrap items-center justify-center gap-2 pt-2" aria-label="Pagination">
+          <div class="flex justify-center items-center gap-2 pt-6 pb-4">
             {% if page_obj.has_previous %}
-              <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if current_category %}&category={{ current_category|urlencode }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort|urlencode }}{% endif %}{% if request.GET.min_price %}&min_price={{ request.GET.min_price|urlencode }}{% endif %}{% if request.GET.max_price %}&max_price={{ request.GET.max_price|urlencode }}{% endif %}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:border-blue-300 hover:text-blue-700">Prev</a>
+              <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if current_category %}&category={{ current_category|urlencode }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort|urlencode }}{% endif %}{% if request.GET.min_price %}&min_price={{ request.GET.min_price|urlencode }}{% endif %}{% if request.GET.max_price %}&max_price={{ request.GET.max_price|urlencode }}{% endif %}"
+                 class="w-10 h-10 flex items-center justify-center rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-blue-600 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                </svg>
+              </a>
             {% endif %}
 
-            {% for num in page_obj.paginator.page_range %}
-              {% if page_obj.number == num %}
-                <span class="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white">{{ num }}</span>
-              {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-                <a href="?page={{ num }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if current_category %}&category={{ current_category|urlencode }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort|urlencode }}{% endif %}{% if request.GET.min_price %}&min_price={{ request.GET.min_price|urlencode }}{% endif %}{% if request.GET.max_price %}&max_price={{ request.GET.max_price|urlencode }}{% endif %}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:border-blue-300 hover:text-blue-700">{{ num }}</a>
+            {% for p in page_obj.paginator.page_range %}
+              {% if p >= page_obj.number|add:'-1' and p <= page_obj.number|add:'1' %}
+                {% if p == page_obj.number %}
+                <span class="px-4 py-2 bg-blue-600 text-white rounded-full text-[13px] font-bold min-w-[48px] text-center">{{ p }}</span>
+                {% else %}
+                <a href="?page={{ p }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if current_category %}&category={{ current_category|urlencode }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort|urlencode }}{% endif %}{% if request.GET.min_price %}&min_price={{ request.GET.min_price|urlencode }}{% endif %}{% if request.GET.max_price %}&max_price={{ request.GET.max_price|urlencode }}{% endif %}"
+                   class="w-10 h-10 flex items-center justify-center rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-blue-600 transition-colors text-[13px] font-semibold">
+                  {{ p }}
+                </a>
+                {% endif %}
               {% endif %}
             {% endfor %}
 
             {% if page_obj.has_next %}
-              <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if current_category %}&category={{ current_category|urlencode }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort|urlencode }}{% endif %}{% if request.GET.min_price %}&min_price={{ request.GET.min_price|urlencode }}{% endif %}{% if request.GET.max_price %}&max_price={{ request.GET.max_price|urlencode }}{% endif %}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:border-blue-300 hover:text-blue-700">Next</a>
+              <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if current_category %}&category={{ current_category|urlencode }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort|urlencode }}{% endif %}{% if request.GET.min_price %}&min_price={{ request.GET.min_price|urlencode }}{% endif %}{% if request.GET.max_price %}&max_price={{ request.GET.max_price|urlencode }}{% endif %}"
+                 class="w-10 h-10 flex items-center justify-center rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-blue-600 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+              </a>
             {% endif %}
-          </nav>
+          </div>
         {% endif %}
       </main>
     </div>

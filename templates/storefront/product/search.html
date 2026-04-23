@@ -32,10 +32,11 @@
 
       <form id="searchFilterForm" method="get" action="{{ search_url }}" class="mt-6 space-y-5">
         <input id="search-page-input" type="hidden" name="page" value="{{ request.GET.page|default:'1' }}">
-        <div>
-          <label for="search-keyword" class="mb-2 block text-sm font-semibold text-slate-700">Kata Kunci</label>
-          <input id="search-keyword" type="text" name="keyword" value="{{ keyword }}" placeholder="Cari produk..." class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-300 focus:bg-white focus:ring-4 focus:ring-blue-100">
+        {% if keyword %}
+        <div class="bg-blue-50 rounded-xl p-3">
+          <p class="text-sm text-slate-600">Menampilkan {{ total_results }} hasil untuk "<span class="font-semibold text-blue-700">{{ keyword }}</span>"</p>
         </div>
+        {% endif %}
 
         <div>
           <label for="search-category" class="mb-2 block text-sm font-semibold text-slate-700">Kategori</label>
@@ -112,7 +113,7 @@
           </p>
         </div>
 
-        <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" id="productGrid" data-grid-cols="sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" id="productGrid" data-grid-cols="sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {% for product in products %}
             <div class="product-grid-item">
               {% include 'storefront/layouts/komponen/_home_best_card.html' with product=product %}

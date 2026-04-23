@@ -38,7 +38,7 @@
           <p class="font-semibold text-slate-900">{{ item.product_name }}</p>
           <p class="mt-1 text-sm text-slate-500">{{ item.variant|default:'Natural Titanium' }}</p>
           <p class="mt-1 text-sm text-slate-500">{{ item.quantity }} barang</p>
-          <p class="mt-2 text-lg font-bold text-blue-600">Rp {{ item.product_price|intcomma }}</p>
+          <p class="mt-2 text-lg font-bold text-blue-600">Rp {{ item.product_price|floatformat:0|intcomma }}</p>
         </div>
       </div>
       {% endfor %}
@@ -64,10 +64,10 @@
       <div class="h-px flex-1 bg-slate-200"></div>
     </div>
     <div class="space-y-3 text-sm">
-      <div class="flex justify-between"><span class="text-slate-500">Subtotal ({{ order_items|length }} produk)</span><span class="font-semibold text-slate-900">Rp {{ order.subtotal|intcomma }}</span></div>
-      <div class="flex justify-between"><span class="text-slate-500">Ongkos Kirim</span><span class="font-semibold text-slate-900">Rp {{ order.shipping_cost|intcomma }}</span></div>
-      <div class="flex justify-between"><span class="text-slate-500">PPN</span><span class="font-semibold text-slate-900">Rp {{ ppn_amount|intcomma }}</span></div>
-      <div class="flex justify-between border-t border-slate-200 pt-3 font-bold text-slate-900"><span>Total Pembayaran</span><span class="text-lg text-blue-600">Rp {{ order.total|intcomma }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Subtotal ({{ order_items|length }} produk)</span><span class="font-semibold text-slate-900">Rp {{ order.subtotal|floatformat:0|intcomma }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Ongkos Kirim</span><span class="font-semibold text-slate-900">Rp {{ order.shipping_cost|floatformat:0|intcomma }}</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">PPN</span><span class="font-semibold text-slate-900">Rp {{ ppn_amount|floatformat:0|intcomma }}</span></div>
+      <div class="flex justify-between border-t border-slate-200 pt-3 font-bold text-slate-900"><span>Total Pembayaran</span><span class="text-lg text-blue-600">Rp {{ order.total|floatformat:0|intcomma }}</span></div>
       <div class="flex justify-between"><span class="text-slate-500">Metode</span><span class="font-semibold text-slate-900">{% if order.payment_method == 'qris' %}QRIS{% else %}Transfer Bank{% endif %}</span></div>
     </div>
   </div>

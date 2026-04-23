@@ -15,10 +15,10 @@
     <a href="{% url 'landing_app:product_detail' slug=product.slug %}" class="block">
       <p class="text-[13px] font-semibold leading-6 text-slate-800 line-clamp-2">{{ product.name }}</p>
     </a>
-    <div>
-      <p class="text-sm font-bold text-blue-600">Rp {{ product.final_price|intcomma }}</p>
+    <div class="mt-auto">
+      <p class="text-sm font-bold text-blue-600">Rp {{ product.final_price|floatformat:0|intcomma }}</p>
       {% if product.discount_percentage > 0 %}
-        <p class="text-xs text-slate-400 line-through">Rp {{ product.price|intcomma }}</p>
+        <p class="text-xs text-slate-400 line-through">Rp {{ product.price|floatformat:0|intcomma }}</p>
       {% endif %}
     </div>
     {% if show_seller and product.seller %}

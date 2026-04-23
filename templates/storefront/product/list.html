@@ -128,7 +128,7 @@
           </div>
         </div>
 
-        <div class="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3" id="productGrid" data-grid-cols="sm:grid-cols-2 xl:grid-cols-3">
+        <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-2 xl:grid-cols-3" id="productGrid" data-grid-cols="sm:grid-cols-2 xl:grid-cols-3">
           {% for product in products %}
             <div class="product-grid-item">
               {% include 'storefront/layouts/komponen/_product_card.html' with product=product show_seller=True show_rating=True show_add_to_cart=True %}

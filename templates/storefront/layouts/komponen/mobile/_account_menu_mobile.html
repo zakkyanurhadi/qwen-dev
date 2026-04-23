@@ -1,0 +1,63 @@
+{% url 'landing_app:edit_profile' as edit_profile_url %}
+{% url 'landing_app:order_history' as order_history_url %}
+{% url 'landing_app:notifications' as notifications_url %}
+{% url 'landing_app:addresses' as addresses_url %}
+{% url 'landing_app:logout' as logout_url %}
+
+<div class="space-y-3">
+    <!-- Akun Saya -->
+    <a href="{{ edit_profile_url }}" class="flex items-center gap-3 p-4 bg-white rounded-2xl border border-slate-200 hover:shadow-md transition-shadow">
+        <div class="w-12 h-12 rounded-xl bg-blue-600 flex items-center justify-center">
+            <i class="fa-regular fa-user text-white text-xl"></i>
+        </div>
+        <div class="flex-1">
+            <div class="text-[15px] font-semibold text-slate-900">Akun Saya</div>
+            <div class="text-[13px] text-slate-500">Kelola profil & data diri</div>
+        </div>
+        <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+        </svg>
+    </a>
+
+    <!-- Pesanan Saya -->
+    <a href="{{ order_history_url }}" class="flex items-center gap-3 p-4 bg-white rounded-2xl border border-slate-200 hover:shadow-md transition-shadow">
+        <div class="w-12 h-12 rounded-xl bg-blue-900 flex items-center justify-center">
+            <i class="fa-regular fa-clipboard text-white text-xl"></i>
+        </div>
+        <div class="flex-1">
+            <div class="text-[15px] font-semibold text-slate-900">Pesanan Saya</div>
+            <div class="text-[13px] text-slate-500">Lacak pesanan & histori</div>
+        </div>
+        <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+        </svg>
+    </a>
+
+    <!-- Notifikasi -->
+    <a href="{{ notifications_url }}" class="flex items-center gap-3 p-4 bg-white rounded-2xl border border-slate-200 hover:shadow-md transition-shadow">
+        <div class="w-12 h-12 rounded-xl bg-yellow-500 flex items-center justify-center">
+            <i class="fa-regular fa-bell text-white text-xl"></i>
+        </div>
+        <div class="flex-1">
+            <div class="text-[15px] font-semibold text-slate-900">Notifikasi</div>
+            <div class="text-[13px] text-slate-500">Update & info penting</div>
+        </div>
+        <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+        </svg>
+    </a>
+
+    <!-- Alamat Saya -->
+    <a href="{{ addresses_url }}" class="flex items-center gap-3 p-4 bg-white rounded-2xl border border-slate-200 hover:shadow-md transition-shadow">
+        <div class="w-12 h-12 rounded-xl bg-orange-500 flex items-center justify-center">
+            <i class="fa-solid fa-location-dot text-white text-xl"></i>
+        </div>
+        <div class="flex-1">
+            <div class="text-[15px] font-semibold text-slate-900">Alamat Saya</div>
+            <div class="text-[13px] text-slate-500">Kelola alamat pengiriman</div>
+        </div>
+        <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+        </svg>
+    </a>
+</div>

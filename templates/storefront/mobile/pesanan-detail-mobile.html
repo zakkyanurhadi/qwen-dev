@@ -1,0 +1,497 @@
+{% extends 'storefront/layouts/base.html' %}
+{% load humanize static %}
+{% block title %}Detail Pesanan #{{ order.order_number }} - Kopmas Shop{% endblock %}
+{% block body_class %}order-detail-page mobile-account-page show-bottom-nav{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'storefront/assetsfront/css/main.css' %}?v={% now 'U' %}">
+<style>
+    :root {
+        --blue: #2065fc;
+        --blue-l: #eef4ff;
+        --orange: #ff8a3d;
+        --red: #dc2626;
+        --red-l: #fef2f2;
+        --ink: #0f172a;
+        --ink3: #334155;
+        --muted: #64748b;
+        --surface3: #dbe2ea;
+        --rlg: 16px;
+        --sh-sm: 0 10px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    .mobile-page-container {
+        width: 100%;
+        max-width: 100%;
+        min-height: 100vh;
+        background: #f8fafc;
+        padding-bottom: 80px;
+    }
+
+    .page-content {
+        padding: 0 16px 16px 16px;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    /* Card styles from daftar-pesanan.html */
+    .md-card {
+        background: #fff;
+        border: 1.5px solid var(--surface3);
+        border-radius: var(--rlg);
+        box-shadow: var(--sh-sm);
+        overflow: hidden;
+    }
+
+    .md-card-body {
+        padding: 14px 16px;
+    }
+
+    .md-card-foot {
+        border-top: 1px solid var(--surface3);
+        padding: 12px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+    }
+
+    /* Badge styles from daftar-pesanan.html */
+    .md-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .md-badge.pending,
+    .md-badge.confirmed,
+    .md-badge.processing {
+        background: #FEF3C7;
+        color: #92400E;
+    }
+
+    .md-badge.shipped {
+        background: #DBEAFE;
+        color: #1D4ED8;
+    }
+
+    .md-badge.delivered,
+    .md-badge.refunded {
+        background: #DCFCE7;
+        color: #166534;
+    }
+
+    .md-badge.cancelled {
+        background: #FEE2E2;
+        color: #B91C1C;
+    }
+
+    /* Order item styles from daftar-pesanan.html */
+    .md-item {
+        display: grid;
+        grid-template-columns: 72px 1fr auto;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--surface3);
+    }
+
+    .md-item:last-child {
+        border-bottom: 0;
+    }
+
+    .md-item img {
+        width: 72px;
+        height: 72px;
+        border-radius: 8px;
+        object-fit: cover;
+        border: 1px solid var(--surface3);
+    }
+
+    .md-item-name {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--ink);
+    }
+
+    .md-item-meta {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 3px;
+    }
+
+    .md-item-total {
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--ink);
+    }
+
+    /* Button styles from daftar-pesanan.html */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        border-radius: 10px;
+        padding: 0 14px;
+        border: 1px solid transparent;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .bp {
+        background: var(--blue);
+        color: #fff;
+    }
+
+    .bg {
+        background: #fff;
+        color: var(--ink3);
+        border-color: var(--surface3);
+    }
+
+    .bsm {
+        min-height: 34px;
+        padding: 0 10px;
+        font-size: 12px;
+        border-radius: 8px;
+    }
+
+    .bred {
+        background: var(--red-l);
+        color: var(--red);
+        border-color: rgba(239, 68, 68, .25);
+    }
+
+    /* Timeline styles from detail-pesanan.html */
+    .history-track {
+        position: relative;
+        padding-left: 24px;
+    }
+
+    .history-track::before {
+        content: '';
+        position: absolute;
+        left: 4px;
+        top: 8px;
+        bottom: 8px;
+        width: 2px;
+        background: #22c55e;
+    }
+
+    .history-step {
+        position: relative;
+        padding-bottom: 20px;
+    }
+
+    .history-step:last-child {
+        padding-bottom: 0;
+    }
+
+    .history-dot {
+        position: absolute;
+        left: -24px;
+        top: 4px;
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: #16a34a;
+        box-shadow: 0 0 0 4px #dcfce7;
+    }
+
+    .history-dot.pending {
+        background: #94a3b8;
+        box-shadow: 0 0 0 4px #e2e8f0;
+    }
+
+    /* Mobile responsive */
+    @media (max-width: 768px) {
+        .md-item {
+            grid-template-columns: 56px 1fr;
+        }
+
+        .md-item img {
+            width: 56px;
+            height: 56px;
+        }
+
+        .md-item-total {
+            grid-column: 2;
+            justify-self: end;
+            margin-top: -4px;
+        }
+
+        .md-card-foot {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+
+    @media (min-width: 768px) {
+        .mobile-page-container {
+            max-width: 1024px;
+            margin: 0 auto;
+            padding: 24px;
+            padding-bottom: 24px;
+            background: #fff;
+        }
+
+        .page-content {
+            padding: 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mobile-page-container">
+    <!-- Custom Mobile Header - Sticky with Back Button -->
+    <header class="custom-mobile-header bg-white border-b border-gray-200">
+        <div class="flex items-center gap-3 px-4 py-3">
+            <a href="{% url 'landing_app:order_history' %}"
+                class="p-2 -ml-2 hover:bg-gray-100 rounded-full transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                </svg>
+            </a>
+            <h1 class="text-lg font-bold text-gray-900">Detail Pesanan</h1>
+        </div>
+    </header>
+
+    <!-- Order Info -->
+    <div class="page-content">
+        {% if order %}
+        <!-- Informasi Transaksi -->
+        <div class="md-card md-card-body" style="margin-top: 16px;">
+            <h2 class="text-[16px] font-bold text-slate-900 border-b border-slate-50 pb-4 mb-4">Informasi Transaksi</h2>
+            <div class="grid grid-cols-[100px_auto_1fr] gap-x-2 gap-y-4 items-start text-[13px]">
+                <div class="text-slate-500 pt-0.5">ID Pesanan</div>
+                <div class="text-slate-500 font-bold pt-0.5">:</div>
+                <div class="font-bold text-slate-900">{{ order.order_number }}</div>
+
+                <div class="text-slate-500 pt-0.5">Tanggal &amp; Waktu</div>
+                <div class="text-slate-500 font-bold pt-0.5">:</div>
+                <div class="font-bold text-slate-900">{{ order.created_at|date:"d M Y · H:i" }}</div>
+
+                <div class="text-slate-500 pt-0.5">Status Pesanan</div>
+                <div class="text-slate-500 font-bold pt-0.5">:</div>
+                <div class="font-bold text-slate-900">
+                    {% if order.status == 'pending' or order.status == 'pending_confirmation' %}
+                    <span class="text-amber-600">Menunggu Konfirmasi</span>
+                    {% elif order.status == 'pending_payment' %}
+                    <span class="text-amber-600">Menunggu Pembayaran</span>
+                    {% elif order.status == 'processing' %}
+                    <span class="text-blue-600">Diproses</span>
+                    {% elif order.status == 'shipped' %}
+                    <span class="text-blue-600">Dikirim</span>
+                    {% elif order.status == 'delivered' %}
+                    <span class="text-emerald-600">Selesai</span>
+                    {% elif order.status == 'cancelled' %}
+                    <span class="text-red-600">Dibatalkan</span>
+                    {% else %}
+                    <span class="text-slate-600">{{ order.get_status_display }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="text-slate-500 pt-0.5">Metode Pembayaran</div>
+                <div class="text-slate-500 font-bold pt-0.5">:</div>
+                <div class="font-bold text-slate-900">
+                    {% if order.payment_method == 'bank_transfer' %}
+                    Transfer Bank
+                    {% elif order.payment_method == 'qris' %}
+                    QRIS
+                    {% else %}
+                    {{ order.payment_method|default:"Transfer Bank"|title }}
+                    {% endif %}
+                </div>
+
+                <div class="text-slate-500 pt-0.5">Bukti Pembayaran</div>
+                <div class="text-slate-500 font-bold pt-0.5">:</div>
+                <div class="font-bold text-slate-900">
+                    {% if payment_proof_url %}
+                    <button type="button" onclick="openModal('payment-proof-modal')"
+                        class="inline-flex items-center gap-1 px-3 py-1 bg-blue-600 text-white text-[12px] font-semibold rounded-md hover:bg-blue-700 transition-colors">
+                        <i class="fas fa-image text-xs"></i>
+                        Lihat Bukti
+                    </button>
+                    {% else %}
+                    <span class="text-slate-400 text-[13px] font-normal">Belum ada bukti pembayaran</span>
+                    {% endif %}
+                </div>
+
+                <div class="text-slate-500 pt-0.5">Status Pembayaran</div>
+                <div class="text-slate-500 font-bold pt-0.5">:</div>
+                <div class="font-bold text-slate-900">
+                    {% if order.payment_status == 'paid' %}
+                    <span class="text-emerald-600">Sudah Bayar</span>
+                    {% elif order.payment_status == 'pending' %}
+                    <span class="text-amber-600">Belum Bayar</span>
+                    {% elif order.payment_status == 'failed' %}
+                    <span class="text-red-600">Gagal</span>
+                    {% else %}
+                    <span class="text-slate-600">{{ order.payment_status|title }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="text-slate-500 pt-0.5">Nama Penerima</div>
+                <div class="text-slate-500 font-bold pt-0.5">:</div>
+                <div class="font-bold text-slate-900">{{ order.recipient_name }}</div>
+
+                <div class="text-slate-500 pt-0.5">No. Telepon</div>
+                <div class="text-slate-500 font-bold pt-0.5">:</div>
+                <div class="font-bold text-slate-900">{{ order.recipient_phone }}</div>
+
+                <div class="text-slate-500 pt-0.5">Alamat</div>
+                <div class="text-slate-500 font-bold pt-0.5">:</div>
+                <div class="font-bold leading-relaxed text-slate-900">{{ order.shipping_address }}<br>{{
+                    order.shipping_city }}, {{ order.shipping_province }}</div>
+
+                {% if order.courier %}
+                <div class="text-slate-500 pt-0.5">Kurir</div>
+                <div class="text-slate-500 font-bold pt-0.5">:</div>
+                <div class="font-bold text-slate-900">{{ order.courier }}{% if order.tracking_number %} - {{
+                    order.tracking_number }}{% endif %}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Order Items -->
+        <div class="md-card" style="margin-top: 14px;">
+            <div class="md-card-body">
+                <h3 class="text-[14px] font-bold text-slate-900 mb-3"
+                    style="color:var(--ink);font-size:14px;font-weight:700;">Detail Pesanan</h3>
+                {% for item in order.items.all %}
+                <div class="md-item">
+                    {% if item.product_image %}
+                    <img src="{{ item.product_image.url }}" alt="{{ item.product_name }}">
+                    {% else %}
+                    <img src="https://via.placeholder.com/80x80?text=No+Image" alt="{{ item.product_name }}">
+                    {% endif %}
+
+                    <div>
+                        <div class="md-item-name">{{ item.product_name }}</div>
+                        <div class="md-item-meta">{{ item.quantity }} x Rp {{ item.price|floatformat:0|intcomma }}</div>
+                    </div>
+
+                    <div class="md-item-total">Rp {{ item.total|floatformat:0|intcomma }}</div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div
+                style="border-top:1px solid var(--surface3);padding:12px 16px;display:flex;flex-direction:column;gap:8px;">
+                <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);">
+                    <span>Subtotal</span>
+                    <span>Rp {{ order.subtotal|floatformat:0|intcomma }}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);">
+                    <span>Ongkir</span>
+                    <span>Rp {{ order.shipping_cost|floatformat:0|intcomma|default:"0" }}</span>
+                </div>
+                <div
+                    style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--surface3);padding-top:12px;">
+                    <span style="font-size:15px;font-weight:700;color:var(--ink);">Total</span>
+                    <span style="font-size:18px;font-weight:800;color:var(--blue);">Rp {{
+                        order.total|floatformat:0|intcomma }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timeline -->
+        {% if status_history %}
+        <div class="md-card md-card-body" style="margin-top: 14px;">
+            <h3 class="text-[14px] font-bold text-slate-900 mb-4"
+                style="color:var(--ink);font-size:14px;font-weight:700;">Riwayat Pengiriman</h3>
+            <div class="history-track">
+                {% for step in status_history %}
+                <div class="history-step">
+                    <span class="history-dot {% if not step.is_done %}pending{% endif %}"></span>
+                    <div
+                        style="font-size:14px;font-weight:700;color:{% if step.is_done %}#16a34a{% else %}var(--muted){% endif %};">
+                        {{ step.title }}
+                    </div>
+                    <div style="font-size:12px;color:var(--muted);margin-top:2px;">{{ step.description }}</div>
+                    <div style="font-size:12px;font-weight:600;color:var(--ink3);margin-top:4px;">{{ step.time|date:"d M
+                        Y, H:i" }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Actions -->
+        {% if order.can_upload_proof or order.can_cancel %}
+        <div class="md-card md-card-foot" style="margin-top: 14px;flex-direction:column;gap:12px;">
+            {% if order.can_upload_proof %}
+            <a href="{% url 'landing_app:payment' order_number=order.order_number %}" class="btn bp"
+                style="width:100%;justify-content:center;min-height:44px;border-radius:10px;font-size:14px;">Upload
+                Bukti</a>
+            {% endif %}
+
+            {% if order.can_cancel %}
+            <form method="post" class="w-full js-cancel-order-form" data-order-number="{{ order.order_number }}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="cancel_order">
+                <input type="hidden" name="order_number" value="{{ order.order_number }}">
+                <button type="submit" class="btn bred"
+                    style="width:100%;justify-content:center;min-height:44px;">Batalkan Pesanan</button>
+            </form>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="md-card md-card-body" style="margin-top: 16px;text-align:center;">
+            <div style="font-size:20px;font-weight:800;color:var(--ink);">Pesanan Tidak Ditemukan</div>
+            <p style="font-size:14px;color:var(--muted);margin:8px 0 16px;">Detail pesanan tidak tersedia.</p>
+            <a href="{% url 'landing_app:order_history' %}" class="btn bp">Kembali ke Daftar Pesanan</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var cancelForms = document.querySelectorAll('.js-cancel-order-form');
+        cancelForms.forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+
+                var orderNumber = form.getAttribute('data-order-number') || '';
+                if (typeof Swal === 'undefined' || typeof Swal.fire !== 'function') {
+                    form.submit();
+                    return;
+                }
+
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Batalkan Pesanan?',
+                    text: orderNumber ? ('Pesanan ' + orderNumber + ' akan dibatalkan.') : 'Pesanan ini akan dibatalkan.',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, Batalkan',
+                    cancelButtonText: 'Tidak',
+                    confirmButtonColor: '#dc2626',
+                    cancelButtonColor: '#64748b'
+                }).then(function (result) {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,68 @@
+
+
+https://koperasi-umkm.privatedomain.site/api/suppliers/public/products/73234df6-14a5-499f-8c8c-6a21dc502a94
+
+
+{
+    "success": true,
+    "message": "Supplier ditemukan.",
+    "data": {
+        "id_supplier": "73234df6-14a5-499f-8c8c-6a21dc502a94",
+        "products": [
+            {
+                "gambar": "http://koperasi-umkm.privatedomain.site/media/product_images/scaled_eeb7c757-3c47-4fb4-bdc0-a82d310c17a57794211639441961085.jpg",
+                "namaProduct": "kentang musyofa",
+                "beratGram": 0,
+                "kategori": null,
+                "harga": 25000.0,
+                "deskripsi": "",
+                "updatedAt": "2026-04-06T06:32:24.648997Z"
+            },
+            {
+                "gambar": "http://koperasi-umkm.privatedomain.site/media/product_images/scaled_1121a815-19a1-4103-a0ad-3d30b83dcd5e5138047462932220904.jpg",
+                "namaProduct": "kering kentang",
+                "beratGram": 0,
+                "kategori": null,
+                "harga": 30000.0,
+                "deskripsi": "",
+                "updatedAt": "2026-03-17T01:52:11.999728Z"
+            },
+            {
+                "gambar": "http://koperasi-umkm.privatedomain.site/media/product_images/scaled_b76c6495-256e-40e3-8607-7268d05648e16753280932216612632.jpg",
+                "namaProduct": "Peyek Kacang Tanah",
+                "beratGram": 0,
+                "kategori": null,
+                "harga": 16000.0,
+                "deskripsi": "",
+                "updatedAt": "2026-02-18T12:56:41.616070Z"
+            },
+            {
+                "gambar": "http://koperasi-umkm.privatedomain.site/media/product_images/scaled_b14c92d5-fffc-4f71-91e3-a479db5340b56936382104208147771.jpg",
+                "namaProduct": "Peyek Kacang Hijau 14",
+                "beratGram": 0,
+                "kategori": null,
+                "harga": 15000.0,
+                "deskripsi": "",
+                "updatedAt": "2026-03-13T06:50:39.113830Z"
+            },
+            {
+                "gambar": "http://koperasi-umkm.privatedomain.site/media/product_images/scaled_16f32612-a3dd-4d99-9d69-58809a2a5d403038115660286994916.jpg",
+                "namaProduct": "Peyek kacang tanah 14",
+                "beratGram": 0,
+                "kategori": null,
+                "harga": 15000.0,
+                "deskripsi": "",
+                "updatedAt": "2026-03-13T06:50:39.114686Z"
+            }
+        ]
+    }
+}
+
+gmail menggunakan
+zakygamers280605@gmail.com
+
+Sesuai .env ini
+SUPPLIER_API_URL=https://koperasi-umkm.privatedomain.site/
+SUPPLIER_CHECK_PATH=/api/suppliers/public/check/
+SUPPLIER_PRODUCTS_PATH=/api/suppliers/public/products/{supplier_id}/
+SUPPLIER_API_KEY=WFpW4QvY5V3ctGH5Jb3zE5C7wCGWt8vS

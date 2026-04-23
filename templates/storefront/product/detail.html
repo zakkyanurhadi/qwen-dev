@@ -21,11 +21,13 @@
     user-select: none;
   }
 
+  /* WRAPPER UTAMA - Wajib position: relative agar child absolute ter-position dengan benar */
   .gallery-zoom-layout {
     position: relative;
     width: var(--zoom-stage-size);
     max-width: 100%;
-    overflow: visible;
+    overflow: visible !important;
+    z-index: 1;
   }
 
   .image-zoom-container {
@@ -57,6 +59,7 @@
     display: block;
   }
 
+  /* PANEL ZOOM - Position absolute terhadap .gallery-zoom-layout */
   #zoomWindow {
     position: absolute;
     top: 0;
@@ -68,7 +71,7 @@
     background-repeat: no-repeat;
     background-color: #fff;
     box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
-    z-index: 40;
+    z-index: 50;
     visibility: hidden;
     opacity: 0;
     transition: opacity 0.15s ease, visibility 0.15s ease;
@@ -106,6 +109,7 @@
   @media (max-width: 1279px) {
     .gallery-zoom-layout {
       width: 100%;
+      overflow: visible !important;
     }
 
     .image-zoom-container {
@@ -115,7 +119,7 @@
     }
 
     #zoomWindow {
-      display: none;
+      display: none !important;
     }
   }
 </style>
@@ -186,10 +190,23 @@
 
           <div class="mt-6">
             <p class="mb-3 text-lg font-bold text-slate-900">Varian</p>
-            <div class="flex flex-wrap gap-3" id="variantList">
-              <button type="button" class="variant-btn rounded-2xl border border-blue-500 bg-blue-600 px-4 py-1 text-lg-1 font-bold text-white">Pedas</button>
-              <button type="button" class="variant-btn rounded-2xl border border-slate-300 bg-slate-200 px-4 py-1 text-lg-1 font-bold text-slate-900">Manis</button>
-              <button type="button" class="variant-btn rounded-2xl border border-slate-300 bg-slate-200 px-4 py-1 text-lg-1 font-bold text-slate-900">Ekstra Pedas</button>
+            <div class="flex flex-wrap gap-3" id="variantList" data-base-price="{{ product.final_price|default:product.price }}">
+              {% if product.variations.all %}
+                {% for variation in product.variations.all %}
+                  {% if variation.variant_name %}
+                    <button type="button"
+                            class="variant-btn rounded-2xl border border-slate-300 bg-slate-200 px-4 py-1 text-lg-1 font-bold text-slate-900{% if variation.is_default %} border-blue-500 bg-blue-600 text-white{% endif %}"
+                            data-variant="{{ variation.variant_name }}"
+                            data-price="{{ variation.price|default:product.final_price|default:product.price }}"
+                            data-base-price="{{ product.final_price|default:product.price }}"
+                            data-is-default="{% if variation.is_default %}1{% else %}0{% endif %}">
+                      {{ variation.variant_name }}
+                    </button>
+                  {% endif %}
+                {% endfor %}
+              {% else %}
+                <span class="text-sm text-slate-500">Tidak ada varian tersedia</span>
+              {% endif %}
             </div>
           </div>
 
@@ -403,17 +420,64 @@
     }
 
     // ===== VARIANT SELECTION =====
+    // Set variant default saat halaman load
+    function initVariantDefault() {
+      if (!variantList) return;
+      const defaultVariant = variantList.querySelector('.variant-btn[data-is-default="1"]') ||
+                            variantList.querySelector('.variant-btn');
+      if (defaultVariant) {
+        // Set active style
+        variantList.querySelectorAll('.variant-btn').forEach(function (b) {
+          b.classList.remove('border-blue-500', 'bg-blue-600', 'text-white');
+          b.classList.add('border-slate-300', 'bg-slate-200', 'text-slate-900');
+        });
+        defaultVariant.classList.remove('border-slate-300', 'bg-slate-200', 'text-slate-900');
+        defaultVariant.classList.add('border-blue-500', 'bg-blue-600', 'text-white');
+
+        // Set variant field
+        document.getElementById('variantField').value = defaultVariant.getAttribute('data-variant') || defaultVariant.textContent.trim();
+
+        // Update harga display
+        const variantPrice = defaultVariant.getAttribute('data-price');
+        if (variantPrice) {
+          updatePriceDisplay(parseInt(variantPrice, 10));
+        }
+      }
+    }
+
+    // Function untuk update harga display
+    function updatePriceDisplay(price) {
+      const priceDisplay = document.querySelector('.text-2xl.font-black.tracking-tight.text-slate-900');
+      if (priceDisplay) {
+        priceDisplay.textContent = 'Rp ' + price.toLocaleString('id-ID');
+      }
+    }
+
     if (variantList) {
+      // Initialize default variant
+      initVariantDefault();
+
       variantList.addEventListener('click', function (e) {
         const btn = e.target.closest('.variant-btn');
         if (!btn) return;
+
+        // Update active style
         variantList.querySelectorAll('.variant-btn').forEach(function (b) {
           b.classList.remove('border-blue-500', 'bg-blue-600', 'text-white');
           b.classList.add('border-slate-300', 'bg-slate-200', 'text-slate-900');
         });
         btn.classList.remove('border-slate-300', 'bg-slate-200', 'text-slate-900');
         btn.classList.add('border-blue-500', 'bg-blue-600', 'text-white');
-        document.getElementById('variantField').value = btn.textContent.trim();
+
+        // Update variant field
+        const variantName = btn.getAttribute('data-variant');
+        document.getElementById('variantField').value = variantName || btn.textContent.trim();
+
+        // Update harga display
+        const variantPrice = btn.getAttribute('data-price');
+        if (variantPrice) {
+          updatePriceDisplay(parseInt(variantPrice, 10));
+        }
       });
     }
 

@@ -1,6 +1,6 @@
 {% extends 'storefront/layouts/base.html' %}
 
-{% block body_class %}account-page{% endblock %}
+{% block body_class %}account-page mobile-account-page has-back-arrow{% endblock %}
 
 {% block title %}Alamat Saya - Kopmas Shop{% endblock %}
 
@@ -363,6 +363,16 @@
 
 {% block content %}
 <section class="pg active account-shell" id="pg-addresses" data-account-shell>
+    <!-- Custom Mobile Header (Visible only on mobile) -->
+    <header class="custom-mobile-header md:hidden bg-white border-b border-gray-200">
+        <div class="flex items-center gap-3 px-4 py-3">
+            <a href="{% url 'landing_app:profile' %}" class="p-2 -ml-2 hover:bg-gray-100 rounded-full transition-colors">
+                <i class="fa-solid fa-arrow-left text-gray-700"></i>
+            </a>
+            <h1 class="text-lg font-bold text-gray-900">Alamat Saya</h1>
+        </div>
+    </header>
+
     <div class="px-55 py-6">
     {% include 'storefront/layouts/komponen/_account_page_header.html' with title='Alamat Saya' subtitle='Kelola alamat pengiriman untuk checkout lebih cepat' %}
     <div class="loc-wrap">

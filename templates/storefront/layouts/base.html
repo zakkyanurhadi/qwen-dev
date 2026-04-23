@@ -31,9 +31,99 @@
       body .px-55 { padding-left: var(--page-side-padding-desktop) !important; padding-right: var(--page-side-padding-desktop) !important; }
     }
     
-    /* Extra spacing for mobile bottom navigations globally */
+    <!-- Extra spacing for mobile bottom navigations globally -->
     @media (max-width: 767px) {
       main { padding-bottom: 6rem !important; }
+    }
+
+    @media (max-width: 767px) {
+      /* Hide desktop navbar on mobile account pages - only hide top navbar, keep bottom nav */
+      body.mobile-account-page .mobile-account-hidden,
+      body.mobile-account-page #navbar-wrapper {
+        display: none !important;
+      }
+      body.mobile-account-page .h-20,
+      body.mobile-account-page .lg\:h-24 {
+        display: none !important;
+      }
+
+      /* Mobile account page - no extra spacing */
+      body.mobile-account-page main {
+        padding-bottom: 0 !important;
+        padding-top: 0 !important;
+      }
+
+      /* Mobile account page content container */
+      body.mobile-account-page main > * {
+        margin-top: 0 !important;
+      }
+    }
+
+    /* Custom mobile header for account pages - sticky at top */
+    .custom-mobile-header {
+      position: sticky !important;
+      top: 0;
+      z-index: 50;
+      background: #fff !important;
+    }
+
+    @media (min-width: 768px) {
+      /* Hide custom mobile header on desktop */
+      .custom-mobile-header {
+        display: none !important;
+      }
+    }
+
+    /* Ensure bottom nav shows specifically on these mobile account pages */
+    @media (max-width: 767px) {
+      body.show-bottom-nav [data-mobile-bottom-nav-wrapper] {
+        display: block !important;
+      }
+    }
+
+    /* Hide footer on mobile account pages */
+    @media (max-width: 767px) {
+      body.mobile-account-page footer {
+        display: none !important;
+      }
+    }
+
+    /* Hide bottom nav on pages with back arrow (except profile) */
+    body.has-back-arrow [data-mobile-bottom-nav-wrapper] {
+      display: none !important;
+    }
+    body.has-back-arrow main {
+      padding-bottom: 0 !important;
+    }
+
+    /* Page slide animations */
+    .page-slide-in {
+      animation: slideIn 0.3s ease forwards;
+    }
+    .page-slide-out {
+      animation: slideOut 0.3s ease forwards;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes slideOut {
+      from {
+        opacity: 1;
+        transform: translateX(0);
+      }
+      to {
+        opacity: 0;
+        transform: translateX(-30px);
+      }
     }
 
     .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

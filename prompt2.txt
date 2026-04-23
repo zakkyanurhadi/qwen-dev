@@ -1,0 +1,40 @@
+dibagian 
+Informasi Transaksi
+ID Pesanan
+:
+ORD20260422268533
+Tanggal & Waktu
+:
+22 Apr 2026 · 15:52
+Status Pesanan
+:
+Menunggu Konfirmasi
+Metode Pembayaran
+:
+Transfer Bank
+Bukti Pembayaran
+:
+Belum ada bukti pembayaran
+Status Pembayaran
+:
+Belum Bayar
+Nama Penerima
+:
+abeng
+No. Telepon
+:
+086753253723
+Alamat
+:
+Samping masjid warung abel
+KABUPATEN TANGGAMUS, LAMPUNG
+Riwayat Pengiriman
+JALUR NUGRAHA EKAKURIR (JNE) - JTR<130
+
+Pesanan Dibuat
+Pesanan berhasil dibuat dan menunggu konfirmasi pembayaran.
+
+Rab, 22 Apr 2026 · 15:52
+
+
+belum ada dan desainya juga belum lurus di pesanan-detail-mobile.html sama kan dengan detail-pesanan.html

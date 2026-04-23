@@ -1,0 +1,278 @@
+{% extends 'storefront/layouts/base.html' %}
+{% load static %}
+{% block title %}Profil - Kopmas Shop{% endblock %}
+{% block body_class %}profile-page mobile-account-page show-bottom-nav{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'storefront/assetsfront/css/main.css' %}?v={% now 'U' %}">
+<style>
+/* Mobile Profile Page - Material Design 3 Inspired */
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  min-height: max(884px, 100dvh);
+}
+
+/* Page Container */
+.profile-page-container {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+  background: #f9f9f9;
+  padding-bottom: 100px;
+}
+
+/* Header */
+.profile-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: white;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+/* Profile Card */
+.profile-card {
+  background: white;
+  border: 1px solid #f3f4f6;
+  border-radius: 0.75rem;
+}
+
+/* Menu Items */
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem;
+  background: white;
+  border: 1px solid #f3f4f6;
+  border-radius: 0.5rem;
+  text-decoration: none;
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.menu-item:hover {
+  background: #f9fafb;
+}
+
+.menu-item:active {
+  transform: scale(0.98);
+}
+
+.menu-item-content {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.menu-item-text {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #1a1c1c;
+}
+
+.menu-item-icon {
+  font-size: 1.25rem;
+  color: #5c5f60;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+}
+
+.menu-item-icon::before {
+  line-height: 1;
+}
+
+/* Section Title */
+.section-title {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #737685;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding-left: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+/* Logout Button */
+.logout-btn {
+  width: 100%;
+  padding: 1rem;
+  border: 1px solid #ba1a1a;
+  background: white;
+  color: #ba1a1a;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+  text-decoration: none;
+}
+
+.logout-btn:hover {
+  background: #fef2f2;
+}
+
+.logout-btn:active {
+  transform: scale(0.98);
+}
+
+/* WhatsApp Button */
+.whatsapp-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem;
+  background: #25D366;
+  color: white;
+  border-radius: 0.5rem;
+  text-decoration: none;
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.whatsapp-btn:hover {
+  background: #1da851;
+}
+
+.whatsapp-btn:active {
+  transform: scale(0.98);
+}
+
+/* Badge */
+.badge-notif {
+  background: #ba1a1a;
+  color: white;
+  font-size: 0.625rem;
+  padding: 0.125rem 0.375rem;
+  border-radius: 9999px;
+  font-weight: 700;
+}
+
+/* Font Awesome icons - force override */
+i[class*="fa-"] {
+  font-family: 'Font Awesome 6 Free' !important;
+  font-weight: 900 !important;
+  font-style: normal !important;
+  display: inline-block !important;
+}
+
+/* Desktop Override */
+@media (min-width: 768px) {
+  .profile-page-container {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 1.5rem;
+    padding-bottom: 1.5rem;
+    background: white;
+    border-radius: 1rem;
+    margin-top: 1rem;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-page-container page-slide-in">
+  <!-- Header -->
+  <header class="profile-header">
+    <div class="flex items-center justify-between px-4 py-3">
+      <div class="flex items-center gap-3">
+        <a href="{% url 'landing_app:home' %}" class="p-2 -ml-2 hover:bg-gray-100 rounded-full transition-colors">
+          <i class="fa-solid fa-arrow-left text-gray-700"></i>
+        </a>
+        <h1 class="text-lg font-semibold text-gray-900">Profil Saya</h1>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="px-4 max-w-2xl mx-auto">
+    <!-- Profile Card -->
+    <section class="mt-4 mb-4">
+      <div class="profile-card p-4 flex items-center gap-3">
+        <div class="relative" style="flex-shrink: 0;">
+          {% if request.user.avatar %}
+            <img src="{{ request.user.avatar.url }}" alt="{{ request.user.username }}" class="w-16 h-16 rounded-full object-cover border-2 border-blue-200 shadow-sm">
+          {% else %}
+            <div class="w-16 h-16 rounded-full bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center text-white text-xl font-bold">
+              {{ request.user.username|slice:":1"|upper }}
+            </div>
+          {% endif %}
+        </div>
+        <div class="flex-1 min-w-0">
+          <h2 class="text-lg font-bold text-gray-900 truncate">
+            {{ request.user.get_full_name|default:request.user.username }}
+          </h2>
+          <button onclick="window.location.href='{% url 'landing_app:edit_profile' %}'" class="flex items-center gap-1 text-sm text-blue-600 font-medium mt-0.5 hover:text-blue-700 transition-colors">
+            <i class="fa-solid fa-pen text-base"></i>
+            <span>Ubah Akun</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Menu -->
+    <nav class="space-y-2">
+      <!-- Pesanan Saya -->
+      <a href="{% url 'landing_app:order_history' %}" class="menu-item">
+        <div class="menu-item-content">
+          <i class="fa-solid fa-bag-shopping menu-item-icon"></i>
+          <span class="menu-item-text">Pesanan Saya</span>
+        </div>
+        <i class="fa-solid fa-chevron-right text-gray-400 group-hover:translate-x-1 transition-transform"></i>
+      </a>
+
+      <!-- Notifikasi -->
+      <a href="{% url 'landing_app:notifications' %}" class="menu-item">
+        <div class="menu-item-content">
+          <i class="fa-solid fa-bell menu-item-icon"></i>
+          <span class="menu-item-text">Notifikasi</span>
+        </div>
+        <div class="flex items-center gap-2">
+          {% if unread_notifications > 0 %}
+            <span class="badge-notif">{{ unread_notifications }}</span>
+          {% endif %}
+          <i class="fa-solid fa-chevron-right text-gray-400"></i>
+        </div>
+      </a>
+
+      <!-- Alamat Saya -->
+      <a href="{% url 'landing_app:addresses' %}" class="menu-item">
+        <div class="menu-item-content">
+          <i class="fa-solid fa-location-dot menu-item-icon"></i>
+          <span class="menu-item-text">Alamat Saya</span>
+        </div>
+        <i class="fa-solid fa-chevron-right text-gray-400"></i>
+      </a>
+    </nav>
+
+    <!-- Settings Section -->
+    <section class="mt-6">
+      <h4 class="section-title">Pengaturan Lainnya</h4>
+      <div class="space-y-2">
+        <!-- Pusat Bantuan -->
+        <a href="https://wa.me/62895603905556?text=Halo%20KOPMAS,%20saya%20butuh%20bantuan" target="_blank" rel="noopener noreferrer" class="menu-item">
+          <div class="menu-item-content">
+            <i class="fa-solid fa-circle-question menu-item-icon"></i>
+            <span class="menu-item-text">Pusat Bantuan</span>
+          </div>
+          <i class="fa-solid fa-chevron-right text-gray-400"></i>
+        </a>
+      </div>
+    </section>
+
+    <!-- Logout -->
+    <div class="mt-6">
+      <a href="{% url 'landing_app:logout' %}" class="logout-btn">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        <span>Keluar Akun</span>
+      </a>
+    </div>
+  </main>
+</div>
+{% endblock %}

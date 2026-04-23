@@ -77,7 +77,7 @@
             </button>
             <div class="text-right shrink-0">
               <p class="text-xs text-slate-500">Subtotal</p>
-              <p class="js-store-subtotal text-sm font-bold text-blue-600">Rp {{ store_data.subtotal|intcomma }}</p>
+              <p class="js-store-subtotal text-sm font-bold text-blue-600">Rp {{ store_data.subtotal|floatformat:0|intcomma }}</p>
             </div>
           </div>
         </div>
@@ -97,7 +97,7 @@
           <div class="min-w-0 flex-1">
             <p class="text-sm font-semibold text-slate-900 line-clamp-2">{{ item.product.name }}</p>
             <p class="mt-1 text-xs text-slate-500">{{ item.variant|default:"Varian standar" }}</p>
-            <p class="mt-1 text-sm font-bold text-blue-600">Rp {{ item.product.price|intcomma }}</p>
+            <p class="mt-1 text-sm font-bold text-blue-600">Rp {{ item.product.price|floatformat:0|intcomma }}</p>
           </div>
           <div class="flex w-full items-end gap-2 sm:w-auto sm:flex-col">
             <button class="cqbtn js-remove-btn inline-flex size-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-500 disabled:opacity-40" type="button" aria-label="Hapus item" disabled>
@@ -108,7 +108,7 @@
               <input class="cqval w-10 border-0 bg-transparent text-center text-sm font-semibold outline-none" id="cq{{ item.id }}" value="{{ item.quantity }}" readonly disabled>
               <button class="cqbtn js-qty-btn size-7 flex items-center justify-center text-slate-500 hover:text-slate-700 disabled:opacity-40" type="button" data-delta="1" data-input-id="cq{{ item.id }}" disabled>+</button>
             </div>
-            <p class="w-full text-right text-xs text-slate-500">Subtotal: <strong class="js-item-subtotal text-blue-600">Rp {{ item.subtotal|intcomma }}</strong></p>
+            <p class="w-full text-right text-xs text-slate-500">Subtotal: <strong class="js-item-subtotal text-blue-600">Rp {{ item.subtotal|floatformat:0|intcomma }}</strong></p>
           </div>
         </div>
         {% endfor %}

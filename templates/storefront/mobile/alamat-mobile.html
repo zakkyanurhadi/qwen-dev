@@ -1,0 +1,136 @@
+{% extends 'storefront/layouts/base.html' %}
+{% load static %}
+{% block title %}Alamat Saya - Kopmas Shop{% endblock %}
+{% block body_class %}addresses-page mobile-account-page has-back-arrow{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'storefront/assetsfront/css/main.css' %}?v={% now 'U' %}">
+<style>
+.mobile-page-container {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+  background: #f8fafc;
+  padding-bottom: 80px;
+}
+
+.page-content {
+  padding: 0 16px 16px 16px;
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+.address-card {
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.address-card:active {
+  transform: scale(0.98);
+}
+
+.address-card.editing {
+  cursor: default;
+}
+
+.address-card.editing .address-view {
+  display: none;
+}
+
+.address-card.editing .address-edit-form {
+  display: block;
+}
+
+.pf-input {
+  width: 100%;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  outline: none;
+  background: #fff;
+  color: #0f172a;
+  font-family: 'Poppins', sans-serif;
+}
+
+.pf-input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+@media (min-width: 768px) {
+  .mobile-page-container {
+    max-width: 1024px;
+    margin: 0 auto;
+    padding: 24px;
+    padding-bottom: 24px;
+    background: #fff;
+  }
+  .page-content {
+    padding: 0;
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mobile-page-container page-slide-in">
+    <!-- Custom Mobile Header - Sticky -->
+    <header class="custom-mobile-header bg-white border-b border-gray-200">
+        <div class="flex items-center gap-3 px-4 py-3">
+            <a href="{% url 'landing_app:profile' %}" class="p-2 -ml-2 hover:bg-gray-100 rounded-full transition-colors">
+                <i class="fa-solid fa-arrow-left text-gray-700"></i>
+            </a>
+            <h1 class="text-lg font-bold text-gray-900">Alamat Saya</h1>
+        </div>
+    </header>
+
+    <!-- Addresses List -->
+    <div class="page-content space-y-4">
+        {% if addresses %}
+        {% for address in addresses %}
+        <a href="{% url 'landing_app:edit_address' address.id %}" class="block">
+            <div class="address-card bg-white rounded-2xl border border-slate-200 shadow-sm p-4 {% if address.is_default %}border-blue-400 bg-blue-50{% endif %} hover:border-blue-400 transition-colors">
+                <!-- View Mode -->
+                <div class="address-view">
+                    {% if address.is_default %}
+                    <span class="inline-block px-3 py-1 bg-blue-600 text-white text-[11px] font-bold rounded-full mb-3">Utama</span>
+                    {% endif %}
+
+                    <div class="min-w-0">
+                        <div class="text-[15px] font-bold text-slate-900">{{ address.label|default:"Alamat" }}</div>
+                        <div class="text-[14px] text-slate-600 mt-1">
+                            <span class="font-semibold">{{ address.recipient_name }}</span> - {{ address.recipient_phone }}
+                        </div>
+                        <div class="text-[13px] text-slate-500 mt-1">{{ address.address }}, {{ address.city }}, {{ address.province }}</div>
+                    </div>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+
+        {% else %}
+        <div class="bg-white rounded-2xl border-2 border-dashed border-slate-200 p-8 text-center">
+            <div class="text-[18px] font-bold text-slate-900 mt-4">Belum Ada Alamat</div>
+            <p class="text-[13px] text-slate-500 mt-2 mb-4">Tambahkan alamat pengiriman pertama Anda.</p>
+            <a href="{% url 'landing_app:add_address' %}" class="inline-block px-6 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700">Tambah Alamat</a>
+        </div>
+        {% endif %}
+
+        <!-- Add New Address Button -->
+        <a href="{% url 'landing_app:add_address' %}" class="flex items-center justify-center gap-2 p-4 bg-white rounded-2xl border-2 border-dashed border-slate-300 text-slate-600 font-semibold hover:border-blue-400 hover:text-blue-600 transition-colors">
+            <i class="fa-solid fa-plus"></i>
+            <span>Tambah Alamat Baru</span>
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // JavaScript for alamat-mobile
+});
+</script>
+{% endblock %}

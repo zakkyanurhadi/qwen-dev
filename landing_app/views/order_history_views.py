@@ -4,11 +4,12 @@ from django.contrib import messages
 from django.shortcuts import redirect
 from panel_admin.models import Order
 
+from .mobile_utils import get_template_for_device
+
 
 class OrderHistoryView(LoginRequiredMixin, ListView):
-    template_name = 'storefront/order/daftar-pesanan.html'
     context_object_name = 'orders'
-    paginate_by = 10
+    paginate_by = 5
     login_url = '/auth/login/'
 
     STATUS_FILTER_GROUPS = {
@@ -107,3 +108,10 @@ class OrderHistoryView(LoginRequiredMixin, ListView):
         context['status_tabs'] = self.STATUS_TABS
         context['current_status'] = self.request.GET.get('status', '')
         return context
+
+    def get_template_names(self):
+        return [get_template_for_device(
+            self.request,
+            mobile_template='storefront/mobile/pesanan-saya-mobile.html',
+            desktop_template='storefront/order/daftar-pesanan.html'
+        )]

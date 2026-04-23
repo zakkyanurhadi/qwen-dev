@@ -103,3 +103,15 @@ python manage.py seed_product_reviews --slug "jasa-01-jasa-desain-logo-umkm-pake
 
 
 python manage.py seed_catalog --seller-password "@PasswordBaru2026"
+
+
+python manage.py seed_supplier_aday
+python manage.py seed_supplier_aday --clean
+
+python manage.py seed_catalog
+
+
+  python manage.py makemigrations
+  python manage.py migrate
+  python manage.py seed_catalog --seed-all
+  python manage.py seed_supplier_aday

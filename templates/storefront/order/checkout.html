@@ -170,14 +170,14 @@
         {% endif %}
 
         <div class="space-y-2 border-t border-slate-100 pt-3">
-          <div class="flex justify-between text-slate-600"><span>Subtotal</span><span>Rp {{ total_price|intcomma }}</span></div>
-          <div class="flex justify-between text-slate-600"><span>Ongkir</span><span id="summaryOngkir">Rp {{ shipping_cost|intcomma }}</span></div>
-          <div class="flex justify-between text-slate-600"><span>PPN</span><span>Rp {{ ppn|intcomma }}</span></div>
+          <div class="flex justify-between text-slate-600"><span>Subtotal</span><span>Rp {{ total_price|floatformat:0|intcomma }}</span></div>
+          <div class="flex justify-between text-slate-600"><span>Ongkir</span><span id="summaryOngkir">Rp {{ shipping_cost|floatformat:0|intcomma }}</span></div>
+          <div class="flex justify-between text-slate-600"><span>PPN</span><span>Rp {{ ppn|floatformat:0|intcomma }}</span></div>
           <div class="flex justify-between text-slate-600"><span>Pembayaran</span><span id="paymentMethodLabel" class="font-semibold">{{ selected_payment_method_label }}</span></div>
         </div>
         <div class="flex items-center justify-between border-t border-slate-200 pt-3">
           <span class="font-bold text-slate-900">Grand Total</span>
-          <span class="text-xl font-black text-blue-600" id="summaryGrandTotal">Rp {{ grand_total|intcomma }}</span>
+          <span class="text-xl font-black text-blue-600" id="summaryGrandTotal">Rp {{ grand_total|floatformat:0|intcomma }}</span>
         </div>
       </div>
       <a class="mt-4 flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100" href="{{ cart_url }}">

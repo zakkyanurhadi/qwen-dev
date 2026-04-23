@@ -312,32 +312,38 @@
           {% endif %}
 
           {% if is_paginated %}
-          <nav class="flex flex-col gap-3 pt-1 md:flex-row md:items-center md:justify-between">
-            <p class="text-sm font-medium text-custom-grey">Menampilkan {{ page_obj.start_index }}-{{ page_obj.end_index }} dari {{ paginator.count }} review</p>
-            <div class="flex items-center gap-2 self-end md:self-auto">
-              {% if page_obj.has_previous %}
-              <a href="?page={{ page_obj.previous_page_number }}{% if query_string %}&{{ query_string }}{% endif %}" class="flex size-10 items-center justify-center rounded-full bg-custom-blue-10 text-custom-blue hover:ring-2 ring-custom-blue transition-300">
-                <img src="{% static 'dashboard/assets/images/icons/arrow-right-no-tail-blue.svg' %}" class="size-5 rotate-180" alt="previous page">
-              </a>
-              {% else %}
-              <button disabled class="flex size-10 items-center justify-center rounded-full bg-custom-icon-background text-custom-grey">
-                <img src="{% static 'dashboard/assets/images/icons/arrow-right-no-tail-blue.svg' %}" class="size-5 rotate-180 opacity-30" alt="previous page">
-              </button>
-              {% endif %}
+          <div class="flex justify-center items-center gap-2 pt-6 pb-4">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}{% if query_string %}&{{ query_string }}{% endif %}"
+               class="w-10 h-10 flex items-center justify-center rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-blue-600 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </a>
+            {% endif %}
 
-              <span class="flex min-w-[42px] items-center justify-center rounded-full bg-custom-blue px-3 py-2 text-sm font-semibold text-white">{{ page_obj.number }}</span>
+            {% for p in page_obj.paginator.page_range %}
+                {% if p >= page_obj.number|add:'-1' and p <= page_obj.number|add:'1' %}
+                    {% if p == page_obj.number %}
+                    <span class="px-4 py-2 bg-blue-600 text-white rounded-full text-[13px] font-bold min-w-[48px] text-center">{{ p }}</span>
+                    {% else %}
+                    <a href="?page={{ p }}{% if query_string %}&{{ query_string }}{% endif %}"
+                       class="w-10 h-10 flex items-center justify-center rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-blue-600 transition-colors text-[13px] font-semibold">
+                        {{ p }}
+                    </a>
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
 
-              {% if page_obj.has_next %}
-              <a href="?page={{ page_obj.next_page_number }}{% if query_string %}&{{ query_string }}{% endif %}" class="flex size-10 items-center justify-center rounded-full bg-custom-blue-10 text-custom-blue hover:ring-2 ring-custom-blue transition-300">
-                <img src="{% static 'dashboard/assets/images/icons/arrow-right-no-tail-blue.svg' %}" class="size-5" alt="next page">
-              </a>
-              {% else %}
-              <button disabled class="flex size-10 items-center justify-center rounded-full bg-custom-icon-background text-custom-grey">
-                <img src="{% static 'dashboard/assets/images/icons/arrow-right-no-tail-blue.svg' %}" class="size-5 opacity-30" alt="next page">
-              </button>
-              {% endif %}
-            </div>
-          </nav>
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if query_string %}&{{ query_string }}{% endif %}"
+               class="w-10 h-10 flex items-center justify-center rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-blue-600 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+            </a>
+            {% endif %}
+          </div>
           {% endif %}
         </div>
       </section>

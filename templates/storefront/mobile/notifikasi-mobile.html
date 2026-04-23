@@ -1,0 +1,131 @@
+{% extends 'storefront/layouts/base.html' %}
+{% load static %}
+{% block title %}Notifikasi - Kopmas Shop{% endblock %}
+{% block body_class %}notifications-page mobile-account-page{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'storefront/assetsfront/css/main.css' %}?v={% now 'U' %}">
+<style>
+.mobile-page-container {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+  background: #f8fafc;
+  padding-bottom: 80px;
+}
+
+.page-content {
+  padding: 0 16px 16px 16px;
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+@media (min-width: 768px) {
+  .mobile-page-container {
+    max-width: 1024px;
+    margin: 0 auto;
+    padding: 24px;
+    padding-bottom: 24px;
+    background: #fff;
+  }
+  .page-content {
+    padding: 0;
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mobile-page-container">
+    <!-- Custom Mobile Header - Sticky -->
+    <header class="custom-mobile-header bg-white border-b border-gray-200">
+        <div class="flex items-center gap-3 px-4 py-3">
+            <a href="{% url 'landing_app:profile' %}" class="p-2 -ml-2 hover:bg-gray-100 rounded-full transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </a>
+            <h1 class="text-lg font-bold text-gray-900">Notifikasi</h1>
+        </div>
+    </header>
+
+    <!-- Notifications List -->
+    <div class="page-content space-y-3">
+        {% if notifications %}
+        {% for notification in notifications %}
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 {% if not notification.is_read %}bg-blue-50 border-blue-200{% endif %}">
+            <div class="flex gap-3">
+                <div class="w-12 h-12 rounded-xl flex-shrink-0 flex items-center justify-center
+                    {% if notification.notification_type == 'order' %}bg-blue-600
+                    {% elif notification.notification_type == 'promo' %}bg-yellow-500
+                    {% elif notification.notification_type == 'system' %}bg-slate-500
+                    {% else %}bg-green-500{% endif %}">
+                    <i class="fa-regular fa-bell text-white text-lg"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex justify-between items-start gap-2">
+                        <div class="text-[14px] font-bold text-slate-900">{{ notification.title }}</div>
+                        {% if not notification.is_read %}
+                        <span class="w-2.5 h-2.5 bg-blue-600 rounded-full flex-shrink-0"></span>
+                        {% endif %}
+                    </div>
+                    <div class="text-[13px] text-slate-600 mt-1">{{ notification.message }}</div>
+                    <div class="text-[12px] text-slate-400 mt-2">{{ notification.created_at|timesince }} lalu</div>
+                </div>
+            </div>
+            {% if notification.link %}
+            <a href="{{ notification.link }}" class="mt-3 block text-center py-2 bg-blue-600 text-white text-[13px] font-bold rounded-xl hover:bg-blue-700">Lihat Detail</a>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        {% if is_paginated %}
+        <div class="flex justify-center items-center gap-2 pt-6 pb-4">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}"
+               class="w-10 h-10 flex items-center justify-center rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-blue-600 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </a>
+            {% endif %}
+
+            {% for p in page_obj.paginator.page_range %}
+                {% if p >= page_obj.number|add:'-1' and p <= page_obj.number|add:'1' %}
+                    {% if p == page_obj.number %}
+                    <span class="px-4 py-2 bg-blue-600 text-white rounded-full text-[13px] font-bold min-w-[48px] text-center">{{ p }}</span>
+                    {% else %}
+                    <a href="?page={{ p }}"
+                       class="w-10 h-10 flex items-center justify-center rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-blue-600 transition-colors text-[13px] font-semibold">
+                        {{ p }}
+                    </a>
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}"
+               class="w-10 h-10 flex items-center justify-center rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-blue-600 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="bg-white rounded-2xl border-2 border-dashed border-slate-200 p-8 text-center">
+            <div class="w-16 h-16 mx-auto mb-4 bg-slate-100 rounded-full flex items-center justify-center">
+                <svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                </svg>
+            </div>
+            <div class="text-[18px] font-bold text-slate-900">Tidak Ada Notifikasi</div>
+            <p class="text-[13px] text-slate-500 mt-2">Semua notifikasi akan muncul di sini.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -174,7 +174,7 @@
                 <div class="flex flex-col gap-1"><p class="font-bold text-lg leading-none">{{ product.sales_count|intcomma }}</p><p class="font-semibold text-custom-grey">Total Sold</p></div>
               </div>
               <div class="flex items-center gap-2.5 w-full">
-                <div class="flex flex-col gap-1"><p class="font-bold text-lg leading-none">Rp {{ product.final_price|intcomma }}</p><p class="font-semibold text-custom-grey">Harga</p></div>
+                <div class="flex flex-col gap-1"><p class="font-bold text-lg leading-none">Rp {{ product.final_price|floatformat:0|intcomma }}</p><p class="font-semibold text-custom-grey">Harga</p></div>
               </div>
             </div>
             <hr class="border-custom-stroke">
@@ -199,25 +199,38 @@
           {% endfor %}
         </div>
         {% if is_paginated %}
-        <nav id="Pagination">
-          <ul class="flex items-center gap-3">
-            <li class="group">
-              {% if page_obj.has_previous %}
-              <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}" class="flex size-11 shrink-0 rounded-full items-center justify-center bg-custom-blue-10 text-custom-blue font-semibold"><img src="{% static 'dashboard/assets/images/icons/arrow-right-no-tail-blue.svg' %}" class="size-6 rotate-180" alt="icon"></a>
-              {% else %}
-              <button disabled class="flex size-11 shrink-0 rounded-full items-center justify-center bg-custom-blue-10 text-custom-blue font-semibold"><img src="{% static 'dashboard/assets/images/icons/arrow-right-no-tail-blue.svg' %}" class="size-6 opacity-20 rotate-180" alt="icon"></button>
-              {% endif %}
-            </li>
-            <li class="group"><button class="flex size-11 shrink-0 rounded-full items-center justify-center bg-custom-blue text-white font-semibold">{{ page_obj.number }}</button></li>
-            <li class="group">
-              {% if page_obj.has_next %}
-              <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}" class="flex size-11 shrink-0 rounded-full items-center justify-center bg-custom-blue-10 text-custom-blue font-semibold"><img src="{% static 'dashboard/assets/images/icons/arrow-right-no-tail-blue.svg' %}" class="size-6" alt="icon"></a>
-              {% else %}
-              <button disabled class="flex size-11 shrink-0 rounded-full items-center justify-center bg-custom-blue-10 text-custom-blue font-semibold"><img src="{% static 'dashboard/assets/images/icons/arrow-right-no-tail-blue.svg' %}" class="size-6 opacity-20" alt="icon"></button>
-              {% endif %}
-            </li>
-          </ul>
-        </nav>
+        <div class="flex justify-center items-center gap-2 pt-6 pb-4">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}"
+               class="w-10 h-10 flex items-center justify-center rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-blue-600 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </a>
+            {% endif %}
+
+            {% for p in page_obj.paginator.page_range %}
+                {% if p >= page_obj.number|add:'-1' and p <= page_obj.number|add:'1' %}
+                    {% if p == page_obj.number %}
+                    <span class="px-4 py-2 bg-blue-600 text-white rounded-full text-[13px] font-bold min-w-[48px] text-center">{{ p }}</span>
+                    {% else %}
+                    <a href="?page={{ p }}{% if search_query %}&search={{ search_query }}{% endif %}"
+                       class="w-10 h-10 flex items-center justify-center rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-blue-600 transition-colors text-[13px] font-semibold">
+                        {{ p }}
+                    </a>
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}"
+               class="w-10 h-10 flex items-center justify-center rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-blue-600 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+            </a>
+            {% endif %}
+        </div>
         {% endif %}
       </div>
     </div>
